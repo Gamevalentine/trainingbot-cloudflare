@@ -6,7 +6,8 @@
  "use strict";
  const app=document.getElementById("adminApp");
  const dashboard=app?.querySelector('[data-view-panel="dashboard"]');
- if(!app||!dashboard||document.getElementById("tbDashboardOverview"))return;
+ if(!app||!dashboard||app.dataset.tbDashboardOverview==="1")return;
+ app.dataset.tbDashboardOverview="1";
 
  const TOKEN_KEYS=["tb-admin-center-token-v2","tb-admin-center-token-v1","tb-cloud-admin-token-v40","tb-cloud-admin-token-v39"];
  const $=id=>document.getElementById(id);
