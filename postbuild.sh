@@ -134,6 +134,9 @@ test -f public/admin-six-groups-v5.js
 test -f public/admin-six-groups-v5.css
 node --check public/admin-six-groups-v5.js
 test -f public/admin-command-center-v1.js
+test -f public/admin-dashboard-overview-v1.js
+test -f public/admin-dashboard-overview-v1.css
+node --check public/admin-dashboard-overview-v1.js
 test -f public/admin-command-center-v1.css
 node --check public/admin-command-center-v1.js
 node <<'NODE'
@@ -145,11 +148,13 @@ if(html.includes("admin-six-groups-v5.js"))throw Error("V5 duplicated");
 // The reconstructed Admin HTML uses document.open/write/close; deferring the
 // final script inside that HTML can prevent execution in Chrome. Attach it to
 // the finished document explicitly after document.close().
-const attach=';setTimeout(()=>{const s=document.createElement("script");s.src="/admin-six-groups-v5.js?v=2";s.onload=()=>{if(document.getElementById("tbAdminCommandScript"))return;const c=document.createElement("script");c.id="tbAdminCommandScript";c.src="/admin-command-center-v1.js?v=1";document.body?.append(c)};document.body?.append(s)},0)';
+const attach=';setTimeout(()=>{const s=document.createElement("script");s.src="/admin-six-groups-v5.js?v=2";s.onload=()=>{const loadDashboard=()=>{if(document.getElementById("tbAdminDashboardScript"))return;const d=document.createElement("script");d.id="tbAdminDashboardScript";d.src="/admin-dashboard-overview-v1.js?v=1";document.body?.append(d)};let c=document.getElementById("tbAdminCommandScript");if(c){if(c.dataset.loaded==="true")loadDashboard();else c.addEventListener("load",loadDashboard,{once:true});return}c=document.createElement("script");c.id="tbAdminCommandScript";c.src="/admin-command-center-v1.js?v=1";c.onload=()=>{c.dataset.loaded="true";loadDashboard()};document.body?.append(c)};document.body?.append(s)},0)';
 html=html.replace(marker,marker+attach);
 fs.writeFileSync(file,html);
 NODE
 grep -q 'admin-six-groups-v5.js' public/admin.html
+grep -q 'admin-command-center-v1.js' public/admin.html
+grep -q 'admin-dashboard-overview-v1.js' public/admin.html
 
 # Admin V5 isolated fake-data Preview; NEVER emit Demo from main/Production.
 if [[ "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-admin-six-groups-20261029" || "${TRAININGBOT_LOCAL_DEMO:-}" == "1" ]]; then
