@@ -9,27 +9,56 @@ on:
     paths:
       - 'overrides/admin-dashboard-overview-v1.js'
       - 'overrides/admin-dashboard-overview-v1.css'
+      - 'overrides/admin-command-center-v1.js'
+      - 'overrides/admin-six-groups-v5.js'
       - 'overrides/admin-visual-v3.js'
-      - 'overrides/admin-visual-v3.css'
       - 'postbuild.sh'
-      - 'tools/admin/dashboard-runtime-inspect.mjs'
       - 'tools/admin/admin-dashboard-overview-qa.mjs'
+      - 'tools/admin/admin-six-groups-v5-qa.mjs'
       - '.github/workflows/trainingbot-admin-dashboard-overview-qa.yml'
 permissions:
   contents: read
 jobs:
-  inspect-and-test-dashboard:
+  dashboard-overview:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 26
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Build the real protected Admin runtime
+      - name: Build protected Admin and verify dashboard assets
         run: |
           bash -n build.sh
           bash -n postbuild.sh
           npm run build
-      - name: Inspect existing Dashboard markup and data contracts
-        run: node tools/admin/dashboard-runtime-inspect.mjs
+          test -f public/admin-dashboard-overview-v1.js
+          test -f public/admin-dashboard-overview-v1.css
+          grep -q 'admin-dashboard-overview-v1.js' public/admin.html
+          grep -q 'admin-command-center-v1.js' public/admin.html
+          node --check public/admin-dashboard-overview-v1.js
+          node --check public/admin-six-groups-v5.js
+          node --check public/admin-command-center-v1.js
+          node --check tools/admin/admin-dashboard-overview-qa.mjs
+          test ! -e public/admin-demo.html
+          ! grep -q 'admin-demo-runtime.js' public/admin.html
+      - name: Install isolated browser QA
+        run: npm install --no-save --no-package-lock playwright
+      - name: Verify six-category navigation and command palette regressions
+        run: node tools/admin/admin-six-groups-v5-qa.mjs
+      - name: Verify live dashboard metrics, task queue, failure states and responsive layout
+        run: node tools/admin/admin-dashboard-overview-qa.mjs
+      - name: Authentication and D1 preview isolation regressions
+        run: |
+          node tools/admin/adm01-state-qa.mjs
+          node tools/qa/p3-1-d1-preview-isolation.mjs
+      - name: Save synthetic dashboard and navigation screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trainingbot-admin-dashboard-overview-qa
+          path: |
+            admin-qa-screenshots/admin-dashboard-v1-*.png
+            admin-qa-screenshots/admin-v5-*.png
+          if-no-files-found: ignore
+          retention-days: 7
