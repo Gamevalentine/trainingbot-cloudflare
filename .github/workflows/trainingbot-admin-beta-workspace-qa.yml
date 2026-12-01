@@ -1,0 +1,35 @@
+name: TrainingBot Admin Beta workspace QA
+on:
+  push:
+    branches:
+      - feature/admin-beta-workspace-v1
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'overrides/admin_beta_versions_v175.js'
+      - 'tools/admin/admin-beta-workspace-qa.mjs'
+      - 'tools/admin/adm01-state-qa.mjs'
+      - 'build.sh'
+      - '.github/workflows/trainingbot-admin-beta-workspace-qa.yml'
+permissions:
+  contents: read
+jobs:
+  beta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run build
+      - run: npm install --no-save --no-package-lock playwright
+      - run: node tools/admin/admin-beta-workspace-qa.mjs
+      - run: node tools/admin/adm01-state-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trainingbot-beta-screenshots
+          path: admin-qa-screenshots/beta-*.png
+          if-no-files-found: ignore

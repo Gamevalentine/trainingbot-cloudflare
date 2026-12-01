@@ -86,9 +86,29 @@ try{
  });
  await requestOn("tbBetaReload","beta","withData",async()=>{
    assert.equal(await page.locator("#tbBetaList .tb-beta-row").count(),1);
+   assert.equal(await page.locator("#tbBetaTotal").textContent(),"1");
+   assert.equal(await page.locator("#tbBetaReleased").textContent(),"1");
+   assert.equal(await page.locator("#tbBetaUpcoming").textContent(),"0");
+   assert.equal(await page.locator(".tb-beta-group-title").textContent(),"V4.7");
+   await page.locator("#tbBetaFilter").evaluate(el=>{el.value="coming_soon";el.dispatchEvent(new Event("change",{bubbles:true}));});
+   assert.equal(await page.locator("#tbBetaList .tb-beta-row").count(),0);
+   assert((await page.locator("#tbBetaList").textContent()).includes("Không tìm thấy"));
+   await page.locator("#tbBetaFilter").evaluate(el=>{el.value="all";el.dispatchEvent(new Event("change",{bubbles:true}));});
+   await page.locator("#tbBetaSearch").evaluate(el=>{el.value="not-found";el.dispatchEvent(new Event("input",{bubbles:true}));});
+   assert.equal(await page.locator("#tbBetaList .tb-beta-row").count(),0);
+   await page.locator("#tbBetaSearch").evaluate(el=>{el.value="x64";el.dispatchEvent(new Event("input",{bubbles:true}));});
+   assert.equal(await page.locator("#tbBetaList .tb-beta-row").count(),1);
+   await page.locator("#tbBetaSearch").evaluate(el=>{el.value="";el.dispatchEvent(new Event("input",{bubbles:true}));});
+   await page.locator("[data-edit-beta]").evaluate(el=>el.click());
+   assert.equal(await page.locator("#tbBetaVersion").inputValue(),"V4.7.3");
+   assert.equal(await page.locator("#tbBetaLink").inputValue(),"https://example.invalid/never-download.apk");
+   await page.locator("#tbBetaCancel").evaluate(el=>el.click());
+
  });
  await requestOn("tbBetaReload","beta","offline",async()=>{
    assert.equal(await page.locator("#tbBetaList .tb-beta-row").count(),0,"Stale beta rows hidden on failure");
+   assert.equal(await page.locator("#tbBetaTotal").textContent(),"—");
+   assert.equal(await page.locator("#tbBetaReleased").textContent(),"—");
    assert((await page.locator("#tbBetaStatus").getAttribute("data-state"))==="error");
  });
  await requestOn("tbBetaReload","beta","malformed",async()=>{

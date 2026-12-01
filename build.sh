@@ -117,7 +117,7 @@ let source=fs.readFileSync(file,'utf8');
 if(!source.includes('admin_beta_versions_v175.js')){
   const marker='document.open();document.write(h);document.close()';
   if(!source.includes(marker))throw new Error('Admin V2 loader marker not found for beta manager');
-  const patch=`h=h.replace('</body>','<script defer src="/admin_beta_versions_v175.js?v=175"><\\/script></body>');${marker}`;
+  const patch=`h=h.replace('</body>','<script defer src="/admin_beta_versions_v175.js?v=176"><\\/script></body>');${marker}`;
   source=source.replace(marker,patch);
   fs.writeFileSync(file,source);
 }
