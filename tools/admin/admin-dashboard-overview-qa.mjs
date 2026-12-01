@@ -65,6 +65,7 @@ try{
    await page.waitForFunction(()=>document.querySelectorAll("#sidebar .nav-item").length===13,undefined,{timeout:12000});
    await page.waitForFunction(()=>document.getElementById("tbDashboardVisitorsOnline")?.textContent.trim()!=="—",undefined,{timeout:12000});
    await page.waitForFunction(()=>document.getElementById("kpiUnread")?.textContent.trim()==="3",undefined,{timeout:12000});
+   await page.waitForFunction(()=>document.getElementById("actionCenter")?.innerText.includes("3 liên hệ chưa đọc")&&document.getElementById("actionCenter")?.innerText.includes("9 tài khoản mới hôm nay"),undefined,{timeout:5000});
 
    assert.equal(await page.locator("#tbDashboardVisitorsTotal").innerText(),"18.940");
    assert.equal(await page.locator("#tbDashboardVisitorsNew").innerText(),"248");
