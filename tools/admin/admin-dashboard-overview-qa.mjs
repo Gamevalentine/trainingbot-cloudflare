@@ -41,6 +41,12 @@ try{
     }
     return json({ok:true,ready:true,services:[],page:"/index.html",changes:[]});
    }
+   if(url.hostname==="fonts.googleapis.com"){
+    return route.fulfill({status:200,contentType:"text/css",body:"/* Existing Admin webfont request stubbed in isolated QA. */"});
+   }
+   if(url.hostname==="fonts.gstatic.com"){
+    return route.fulfill({status:200,contentType:"font/woff2",body:Buffer.alloc(0)});
+   }
    if(url.origin===ROOT)return route.continue();
    outside.push(req.url());return route.abort();
   });
