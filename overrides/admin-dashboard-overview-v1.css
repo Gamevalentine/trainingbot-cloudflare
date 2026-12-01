@@ -433,8 +433,16 @@ body.tb-admin-dashboard-v1 .quick-grid button small{
  font-size:9px;
  line-height:1.45;
 }
-body.tb-admin-dashboard-v1 .recent-columns{
- gap:15px;
+body.tb-admin-dashboard-v1 .dash-grid.lower{
+ grid-template-columns:minmax(0,1fr)!important;
+}
+body.tb-admin-dashboard-v1 .dash-grid.lower>.panel{
+ width:100%;
+ min-width:0;
+}
+body.tb-admin-dashboard-v1 .dash-grid.lower .recent-columns{
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:18px;
 }
 body.tb-admin-dashboard-v1 .recent-columns h4{
  color:#a9bdd8;
