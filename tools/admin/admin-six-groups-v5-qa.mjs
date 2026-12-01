@@ -74,6 +74,31 @@ try{
    await page.waitForFunction(()=>document.querySelectorAll("#sidebar .nav-item").length===13,undefined,{timeout:13000});
    const keys=await page.evaluate(()=>[...document.querySelectorAll("#sidebar .nav-item")].map(n=>n.id==="tbVisitorNav"?"visitor-tracking":n.dataset.view));
    assert.deepEqual(keys,routes,"Legacy route handlers missing");
+
+   // Admin-wide command palette: search, Vietnamese diacritic folding,
+   // keyboard shortcut, navigation and responsive bounds. All APIs stay mocked.
+   await page.waitForSelector("#tbAdminCommandTrigger",{timeout:10000});
+   assert.equal(await page.locator("#tbAdminCommandTrigger").count(),1);
+   await page.locator("#tbAdminCommandTrigger").click();
+   await page.waitForFunction(()=>!document.getElementById("tbAdminCommandOverlay")?.hidden,undefined,{timeout:3000});
+   const commandInput=page.locator("#tbAdminCommandInput");
+   await commandInput.fill("phien ban beta");
+   assert.equal(await page.locator("#tbAdminCommandResults [role=option]").count(),1);
+   assert((await page.locator("#tbAdminCommandResults [role=option]").first().innerText()).includes("Phiên bản Beta"));
+   const commandBounds=await page.locator(".tb-command-dialog").boundingBox();
+   assert(commandBounds&&commandBounds.x>=0&&commandBounds.y>=0&&commandBounds.x+commandBounds.width<=width+1&&commandBounds.y+commandBounds.height<=900+1,
+     "Command palette exceeds viewport "+JSON.stringify(commandBounds));
+   await commandInput.press("Enter");
+   await page.waitForFunction(()=>document.querySelector('[data-view-panel="beta"]')?.classList.contains("active"),undefined,{timeout:7000});
+   assert.equal(await page.locator("#tbAdminCommandOverlay").evaluate(el=>el.hidden),true);
+   await page.keyboard.press("Control+k");
+   await page.waitForFunction(()=>!document.getElementById("tbAdminCommandOverlay")?.hidden,undefined,{timeout:3000});
+   await page.locator("#tbAdminCommandInput").fill("theo doi truy cap");
+   assert.equal(await page.locator("#tbAdminCommandResults [role=option]").count(),1,"Vietnamese search should ignore diacritics");
+   await page.locator("#tbAdminCommandInput").press("Enter");
+   await page.waitForFunction(()=>document.querySelector('[data-view-panel="visitor-tracking"]')?.classList.contains("active"),undefined,{timeout:7000});
+   assert.equal(await page.locator("#tbAdminCommandOverlay").evaluate(el=>el.hidden),true);
+
    assert.equal(await page.locator("#tb5Categories .tb5-category").count(),6);
    assert.deepEqual(await page.locator("#tb5Categories .tb5-category").evaluateAll(xs=>xs.map(x=>x.dataset.tb5Group)),groups);
    assert.equal(await page.locator("#sidebar .side-nav").evaluate(el=>getComputedStyle(el).display),"none","Old long sidebar must be hidden");
