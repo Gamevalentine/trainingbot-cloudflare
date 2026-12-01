@@ -326,7 +326,7 @@
   }
   if(!snapshot.tasks.length){
    const empty=make("div","tb-dashboard-task-empty is-clear");
-   empty.append(make("span","tb-dashboard-clear-icon","✓"),make("strong","","Chưa có việc ưu tiên"),make("span","","Không có liên hệ chưa đọc hoặc dịch vụ lỗi trong các dữ liệu đã tải."));
+   empty.append(make("span","tb-dashboard-clear-icon","✓"),make("strong","","Chưa có việc ưu tiên"),make("span","","Không phát hiện mục cần ưu tiên trong các dữ liệu đã tải."));
    host.append(empty);
    updateHero(snapshot);
    return;
