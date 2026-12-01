@@ -49,9 +49,9 @@ try{
   page.on("console",message=>{if(message.type()==="error")consoleErrors.push(message.text().slice(0,400));});
   try{
    await page.goto(ROOT+"/admin.html",{waitUntil:"domcontentloaded",timeout:25000});
-   await page.waitForSelector("#tb3Hero",{timeout:12000});
-   await page.waitForSelector("#tbAdminCommandTrigger",{timeout:12000});
-   await page.waitForSelector("#tbDashboardTraffic",{timeout:12000});
+   await page.waitForSelector("#tb3Hero",{state:"attached",timeout:12000});
+   await page.waitForSelector("#tbAdminCommandTrigger",{state:"attached",timeout:12000});
+   await page.waitForSelector("#tbDashboardTraffic",{state:"attached",timeout:12000});
    assert.equal(await page.locator("#adminApp.hidden").count(),1,"Admin must remain protected before login");
    await page.locator("#adminToken").fill(TOKEN);
    await page.locator('#loginForm button[type="submit"]').click();
