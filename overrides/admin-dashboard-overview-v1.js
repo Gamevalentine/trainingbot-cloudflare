@@ -264,7 +264,7 @@
   const sourceErrors=[
    ["người dùng",$("kpiUsersSub")?.textContent],
    ["hộp thư",$("kpiInboxTotal")?.textContent]
-  ].filter(([,value])=>/chưa tải được|không tải được/i.test(String(value||""))).map(([name])=>name);
+  ].filter(([,value])=>/chưa tải được|không tải được|chưa xác thực|chưa thể xác nhận/i.test(String(value||""))).map(([name])=>name);
   const serviceRows=[...($("serviceMiniList")?.querySelectorAll(".service-row")||[])];
   const badRows=serviceRows.filter(row=>row.querySelector(".status-dot.bad"));
   const tasks=[];
