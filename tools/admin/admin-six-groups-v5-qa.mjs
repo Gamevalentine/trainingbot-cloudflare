@@ -78,6 +78,7 @@ try{
    // Admin-wide command palette: search, Vietnamese diacritic folding,
    // keyboard shortcut, navigation and responsive bounds. All APIs stay mocked.
    await page.waitForSelector("#tbAdminCommandTrigger",{timeout:10000});
+   await page.waitForFunction(()=>[...document.styleSheets].some(s=>s.href?.includes("admin-command-center-v1.css")),undefined,{timeout:7000});
    assert.equal(await page.locator("#tbAdminCommandTrigger").count(),1);
    await page.locator("#tbAdminCommandTrigger").click();
    await page.waitForFunction(()=>!document.getElementById("tbAdminCommandOverlay")?.hidden,undefined,{timeout:3000});
