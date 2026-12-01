@@ -77,7 +77,7 @@ let html=fs.readFileSync(path,'utf8');
 const marker='document.open();document.write(h);document.close()';
 if(!html.includes(marker)||!html.includes('admin-stage-b-ui.js'))throw Error('Stage C requires intact Stage B loader');
 if(html.includes('admin-stage-c-ui.js'))throw Error('Stage C duplicate injection');
-html=html.replace(marker,"h=h.replace('</body>','<script defer src=\"/admin-stage-c-ui.js?v=1\"><\\/script></body>');"+marker);
+html=html.replace(marker,"h=h.replace('</body>','<script defer src=\"/admin-stage-c-ui.js?v=2\"><\\/script></body>');"+marker);
 fs.writeFileSync(path,html);
 NODE
 grep -q 'admin-stage-c-ui.js' public/admin.html
