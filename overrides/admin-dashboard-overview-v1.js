@@ -201,7 +201,7 @@
   ];
   for(const [id,key] of fields){
    const value=summary?.[key];
-   $(id).textContent=Number.isFinite(Number(value))?format(Number(value)):"—";
+   $(id).textContent=value!==null&&value!==undefined&&Number.isFinite(Number(value))?format(Number(value)):"—";
   }
  }
  async function loadTraffic(force=false){
