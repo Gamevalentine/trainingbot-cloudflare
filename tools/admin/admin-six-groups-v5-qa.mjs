@@ -89,6 +89,10 @@ try{
    const commandBounds=await page.locator(".tb-command-dialog").boundingBox();
    assert(commandBounds&&commandBounds.x>=0&&commandBounds.y>=0&&commandBounds.x+commandBounds.width<=width+1&&commandBounds.y+commandBounds.height<=900+1,
      "Command palette exceeds viewport "+JSON.stringify(commandBounds));
+   if(width===390||width===1440){
+    fs.mkdirSync("admin-qa-screenshots",{recursive:true});
+    await page.screenshot({path:"admin-qa-screenshots/admin-v5-command-"+width+".png",animations:"disabled"});
+   }
    await commandInput.press("Enter");
    await page.waitForFunction(()=>document.querySelector('[data-view-panel="beta"]')?.classList.contains("active"),undefined,{timeout:7000});
    assert.equal(await page.locator("#tbAdminCommandOverlay").evaluate(el=>el.hidden),true);
