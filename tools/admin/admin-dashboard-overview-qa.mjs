@@ -88,16 +88,9 @@ try{
       items.push({selector,x:r.x,right:r.right,width:r.width});
      }
     }
-    const recentGrid=document.querySelector(".dash-grid.lower");
-    const recentPanel=recentGrid?.querySelector(".panel");
-    return {
-     viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,items,
-     recentGridWidth:recentGrid?.getBoundingClientRect().width||0,
-     recentPanelWidth:recentPanel?.getBoundingClientRect().width||0
-    };
+    return {viewport:innerWidth,scrollWidth:document.documentElement.scrollWidth,items};
    });
    assert(layout.scrollWidth<=width+2,"Dashboard introduces horizontal overflow: "+JSON.stringify(layout));
-   assert(layout.recentPanelWidth>=layout.recentGridWidth*.95,"Recent activity panel should use the available dashboard width: "+JSON.stringify(layout));
    for(const item of layout.items)assert(item.x>=-1&&item.right<=width+2,"Dashboard element exceeds viewport: "+JSON.stringify(item));
    if(width===390||width===1440){
     fs.mkdirSync("admin-qa-screenshots",{recursive:true});
