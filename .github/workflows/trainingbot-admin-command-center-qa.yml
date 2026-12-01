@@ -1,0 +1,57 @@
+name: TrainingBot Admin Command Center — Search QA
+on:
+  push:
+    branches:
+      - feature/admin-command-center-search
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'overrides/admin-command-center-v1.js'
+      - 'overrides/admin-command-center-v1.css'
+      - 'overrides/admin-six-groups-v5.js'
+      - 'overrides/admin-six-groups-v5.css'
+      - 'postbuild.sh'
+      - 'tools/admin/admin-six-groups-v5-qa.mjs'
+      - '.github/workflows/trainingbot-admin-command-center-qa.yml'
+permissions:
+  contents: read
+jobs:
+  admin-command-center:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate and build the real Admin source locally
+        run: |
+          bash -n build.sh
+          bash -n postbuild.sh
+          npm run build
+          test -f public/admin-command-center-v1.js
+          test -f public/admin-command-center-v1.css
+          grep -q 'admin-command-center-v1.js' public/admin.html
+          node --check public/admin-command-center-v1.js
+          node --check public/admin-six-groups-v5.js
+          node --check tools/admin/admin-six-groups-v5-qa.mjs
+          test ! -e public/admin-demo.html
+          ! grep -q 'admin-demo-runtime.js' public/admin.html
+      - name: Install local mock-only browser QA
+        run: npm install --no-save --no-package-lock playwright
+      - name: Verify keyboard search, Vietnamese matching, routes and responsive layout
+        run: node tools/admin/admin-six-groups-v5-qa.mjs
+      - name: Admin authentication, handler and data-boundary regressions
+        run: |
+          node tools/admin/adm01-state-qa.mjs
+          node tools/admin/adm06-draft-handler-qa.mjs
+          node tools/qa/p3-1-d1-preview-isolation.mjs
+      - name: Save synthetic browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trainingbot-admin-command-center-qa
+          path: admin-qa-screenshots/admin-v5-*.png
+          if-no-files-found: ignore
+          retention-days: 7
