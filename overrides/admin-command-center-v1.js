@@ -48,9 +48,9 @@
  const title=document.createElement("strong");title.id="tbCommandTitle";title.textContent="Đi đến chức năng";
  const subtitle=document.createElement("small");subtitle.textContent="Tìm nhanh trong TrainingBot Admin Center";
  heading.append(title,subtitle);
- const close=document.createElement("button");close.type="button";close.className="tb-command-close";
- close.setAttribute("aria-label","Đóng tìm kiếm");close.textContent="×";
- header.append(heading,close);
+ const closeButton=document.createElement("button");closeButton.type="button";closeButton.className="tb-command-close";
+ closeButton.setAttribute("aria-label","Đóng tìm kiếm");closeButton.textContent="×";
+ header.append(heading,closeButton);
  const searchRow=document.createElement("label");searchRow.className="tb-command-search";
  const searchIcon=document.createElement("span");searchIcon.setAttribute("aria-hidden","true");searchIcon.textContent="⌕";
  const input=document.createElement("input");input.id="tbAdminCommandInput";input.type="search";
@@ -142,7 +142,7 @@
   requestAnimationFrame(()=>input.focus());
  }
  trigger.addEventListener("click",open);
- close.addEventListener("click",()=>close());
+ closeButton.addEventListener("click",()=>close());
  overlay.addEventListener("mousedown",event=>{if(event.target===overlay)close()});
  input.addEventListener("input",render);
  input.addEventListener("keydown",event=>{
@@ -151,12 +151,12 @@
   else if(event.key==="Enter"){event.preventDefault();choose(filtered[activeIndex])}
   else if(event.key==="Escape"){event.preventDefault();close()}
   else if(event.key==="Tab"){
-   const focusables=[close,...results.querySelectorAll("button[role=option]")];
-   if(event.shiftKey&&document.activeElement===input){event.preventDefault();close.focus()}
+   const focusables=[closeButton,...results.querySelectorAll("button[role=option]")];
+   if(event.shiftKey&&document.activeElement===input){event.preventDefault();closeButton.focus()}
    else if(!event.shiftKey&&document.activeElement===input&&focusables.length){event.preventDefault();focusables[1]?.focus()}
   }
  });
- close.addEventListener("keydown",event=>{
+ closeButton.addEventListener("keydown",event=>{
   if(event.key==="Tab"&&!event.shiftKey){event.preventDefault();input.focus()}
   if(event.key==="Tab"&&event.shiftKey){event.preventDefault();input.focus()}
  });
