@@ -79,12 +79,39 @@
   document.body.classList.remove("tb-command-open");
   if(restore)(previousFocus?.isConnected?previousFocus:trigger).focus();
  }
+ function syncVisibleNavigation(item){
+  // The legacy router owns the actual panel and hash. Keep the newer V5
+  // category hub/breadcrumb in sync even when navigation starts in this overlay.
+  document.body.classList.remove("tb-admin-group-home");
+  const hub=document.getElementById("tb5GroupHome");if(hub)hub.hidden=true;
+  const crumb=document.getElementById("tb5Breadcrumb");
+  if(crumb){
+   crumb.hidden=item.id==="dashboard";
+   const group=document.getElementById("tb5CrumbGroup");
+   const page=document.getElementById("tb5CrumbPage");
+   if(group)group.textContent=item.group;
+   if(page)page.textContent=item.title;
+  }
+  const title=document.getElementById("pageTitle");
+  const eyebrow=document.getElementById("pageEyebrow");
+  if(title)title.textContent=item.title;
+  if(eyebrow)eyebrow.textContent=item.group.toUpperCase();
+  const groupId=({ "Tổng quan":"dashboard","Nội dung":"content","Thư viện":"library","Cộng đồng":"community","Thống kê":"analytics","Cài đặt":"settings"})[item.group];
+  if(groupId){
+   document.querySelectorAll("#tb5Categories [data-tb5-group]").forEach(button=>{
+    const active=button.dataset.tb5Group===groupId;
+    button.classList.toggle("active",active);
+    if(active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
+   });
+  }
+ }
  function choose(item){
   if(!item||app.classList.contains("hidden"))return;
   const target=routeButton(item.id);
   if(!target)return;
   close(true);
   target.click();
+  syncVisibleNavigation(item);
  }
  function selectActive(){
   const nodes=[...results.querySelectorAll("[role=option]")];
