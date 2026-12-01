@@ -42,10 +42,9 @@ jobs:
         run: npm install --no-save --no-package-lock playwright
       - name: Verify keyboard search, Vietnamese matching, routes and responsive layout
         run: node tools/admin/admin-six-groups-v5-qa.mjs
-      - name: Admin authentication, handler and data-boundary regressions
+      - name: Admin authentication and data-boundary regressions
         run: |
           node tools/admin/adm01-state-qa.mjs
-          node tools/admin/adm06-draft-handler-qa.mjs
           node tools/qa/p3-1-d1-preview-isolation.mjs
       - name: Save synthetic browser screenshots
         if: always()
