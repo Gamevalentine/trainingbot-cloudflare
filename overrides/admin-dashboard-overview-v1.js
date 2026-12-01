@@ -130,6 +130,12 @@
    if(eyebrow)eyebrow.textContent="TÌNH TRẠNG HỆ THỐNG";
    if(heading)heading.textContent="Dịch vụ & API";
   }
+  const shortcutLabel=$("tb3ShortcutsLabel");
+  if(shortcutLabel){
+   const title=shortcutLabel.querySelector("b"),note=shortcutLabel.querySelector("small");
+   if(title)title.textContent="TRUY CẬP NHANH";
+   if(note)note.textContent="Mở trực tiếp các khu vực thường dùng";
+  }
   const lower=dashboard.querySelector(".dash-grid.lower");
   if(lower){
    const quickHead=lower.children[0]?.querySelector(".panel-head");
@@ -184,6 +190,13 @@
    <p class="tb-dashboard-traffic-note" id="tbDashboardTrafficNote">Số liệu khách truy cập sẽ hiển thị sau khi tải thành công.</p>
   `;
   kpis.insertAdjacentElement("afterend",section);
+  const actionGrid=dashboard.querySelector(".dash-grid:not(.lower)");
+  const shortcuts=$("tbCDashboardActions");
+  const shortcutsLabel=$("tb3ShortcutsLabel");
+  if(shortcuts&&actionGrid){
+   actionGrid.insertAdjacentElement("afterend",shortcuts);
+   if(shortcutsLabel)shortcuts.insertAdjacentElement("beforebegin",shortcutsLabel);
+  }
   $("tbDashboardTrafficReload").addEventListener("click",()=>loadTraffic(true));
  }
 
@@ -340,13 +353,19 @@
   const taskCount=$("tbDashboardHeroTasks");
   const taskSub=$("tbDashboardHeroTasksSub");
   const global=$("globalStatus");
-  const globalLabel=global?.querySelector("b")?.textContent?.trim();
   const score=snapshot.healthScore;
+  const serviceRows=[...($("serviceMiniList")?.querySelectorAll(".service-row")||[])];
+  const badServices=serviceRows.filter(row=>row.querySelector(".status-dot.bad")).length;
+  const goodServices=Math.max(0,serviceRows.length-badServices);
   if(health){
-   health.textContent=globalLabel||"Đang kiểm tra";
+   health.textContent=global?.classList.contains("bad")?"Có cảnh báo":global?.classList.contains("ok")?"Ổn định":"Đang kiểm tra";
    health.dataset.state=global?.classList.contains("bad")?"error":global?.classList.contains("ok")?"success":"";
   }
-  if(healthSub)healthSub.textContent=score===null?"Chờ kết quả kiểm tra API":score+"/100 điểm kiểm tra dịch vụ";
+  if(healthSub){
+   healthSub.textContent=serviceRows.length
+    ?goodServices+"/"+serviceRows.length+" dịch vụ sẵn sàng"
+    :score===null?"Đang kiểm tra các dịch vụ quản trị":score+"/100 điểm kiểm tra dịch vụ";
+  }
   const priority=snapshot.tasks.filter(task=>task.priority).length;
   if(taskCount)taskCount.textContent=snapshot.loaded?String(priority).padStart(2,"0"):"—";
   if(taskSub)taskSub.textContent=snapshot.loaded?(priority?"Mục cần ưu tiên":"Không có việc ưu tiên"):"Đang tổng hợp dữ liệu";
