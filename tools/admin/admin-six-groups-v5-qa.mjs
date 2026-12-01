@@ -103,6 +103,9 @@ try{
    await page.locator("#tbAdminCommandInput").press("Enter");
    await page.waitForFunction(()=>document.querySelector('[data-view-panel="visitor-tracking"]')?.classList.contains("active"),undefined,{timeout:7000});
    assert.equal(await page.locator("#tbAdminCommandOverlay").evaluate(el=>el.hidden),true);
+   assert.equal(await page.locator("body.tb-admin-group-home").count(),0,"Command navigation must close the category hub");
+   assert.equal(await page.locator('#tb5Categories button[data-tb5-group="analytics"].active').count(),1,"Command navigation must update the active category");
+   assert.equal(await page.locator("#tb5CrumbPage").innerText(),"Theo dõi truy cập");
 
    assert.equal(await page.locator("#tb5Categories .tb5-category").count(),6);
    assert.deepEqual(await page.locator("#tb5Categories .tb5-category").evaluateAll(xs=>xs.map(x=>x.dataset.tb5Group)),groups);
