@@ -1,0 +1,35 @@
+name: TrainingBot Admin Dashboard Overview QA
+on:
+  push:
+    branches:
+      - feature/admin-dashboard-overview-v1
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'overrides/admin-dashboard-overview-v1.js'
+      - 'overrides/admin-dashboard-overview-v1.css'
+      - 'overrides/admin-visual-v3.js'
+      - 'overrides/admin-visual-v3.css'
+      - 'postbuild.sh'
+      - 'tools/admin/dashboard-runtime-inspect.mjs'
+      - 'tools/admin/admin-dashboard-overview-qa.mjs'
+      - '.github/workflows/trainingbot-admin-dashboard-overview-qa.yml'
+permissions:
+  contents: read
+jobs:
+  inspect-and-test-dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build the real protected Admin runtime
+        run: |
+          bash -n build.sh
+          bash -n postbuild.sh
+          npm run build
+      - name: Inspect existing Dashboard markup and data contracts
+        run: node tools/admin/dashboard-runtime-inspect.mjs
