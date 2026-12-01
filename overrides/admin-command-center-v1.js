@@ -112,6 +112,12 @@
   close(true);
   target.click();
   syncVisibleNavigation(item);
+  // The legacy router may finish its own title/hash update on the next frame.
+  // Re-sync only if this destination is still active and no category hub opened.
+  requestAnimationFrame(()=>{
+   const active=item.id==="visitor-tracking"?document.getElementById("tbVisitorNav"):nav.querySelector('.nav-item[data-view="'+item.id+'"]');
+   if(active?.classList.contains("active")&&!document.body.classList.contains("tb-admin-group-home"))syncVisibleNavigation(item);
+  });
  }
  function selectActive(){
   const nodes=[...results.querySelectorAll("[role=option]")];
