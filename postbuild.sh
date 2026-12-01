@@ -142,7 +142,11 @@ if(html.includes("admin-six-groups-v5.js"))throw Error("V5 duplicated");
 // The reconstructed Admin HTML uses document.open/write/close; deferring the
 // final script inside that HTML can prevent execution in Chrome. Attach it to
 // the finished document explicitly after document.close().
-const attach=';setTimeout(()=>{const s=document.createElement("script");s.src="/admin-six-groups-v5.js?v=2";document.body?.append(s)},0)';
+test -f public/admin-command-center-v1.js
+test -f public/admin-command-center-v1.css
+node --check public/admin-command-center-v1.js
+
+const attach=';setTimeout(()=>{const s=document.createElement("script");s.src="/admin-six-groups-v5.js?v=2";s.onload=()=>{if(document.getElementById("tbAdminCommandScript"))return;const c=document.createElement("script");c.id="tbAdminCommandScript";c.src="/admin-command-center-v1.js?v=1";document.body?.append(c)};document.body?.append(s)},0)';
 html=html.replace(marker,marker+attach);
 fs.writeFileSync(file,html);
 NODE
