@@ -15,16 +15,28 @@ const end=html.indexOf('<section class="view',start+1);
 const dashboard=html.slice(Math.max(0,html.lastIndexOf("<section",start)),end<0?start+24000:end);
 console.log("=== DASHBOARD MARKUP ===");
 console.log(dashboard.slice(0,26000));
-console.log("\n=== DASHBOARD-RELATED RUNTIME REFERENCES ===");
-const needles=[
- "tbCDashboardActions","kpi-grid","visitor-summary","traffic-health",
- "traffic-anomalies","api/v","function load","async function","fetch("
+console.log("\\n=== DASHBOARD DATA FLOW ===");
+const functions=[
+ "async function refreshGlobalData",
+ "function applyUserStats",
+ "function applyInboxCounts",
+ "function renderDashboardUsers",
+ "function renderDashboardMessages",
+ "function renderActionCenter",
+ "async function checkServices",
+ "async function loadSystem",
+ "async function refreshHealth",
+ "function renderHealth"
 ];
-for(const needle of needles){
+for(const name of functions){
+ const pos=html.indexOf(name);
+ if(pos>=0)console.log("\\n--- "+name+" @ "+pos+" ---\\n"+html.slice(pos,Math.min(html.length,pos+5200)));
+}
+console.log("\\n=== HEALTH/BOOT REFERENCES ===");
+for(const needle of ["healthScore","serviceMiniList","globalStatus","Promise.allSettled","renderActionCenter()","refreshGlobalData()","checkServices()"]){
  let from=0,count=0;
- while((from=html.indexOf(needle,from))>=0&&count<5){
-  const a=Math.max(0,from-450),b=Math.min(html.length,from+1100);
-  console.log("\n--- "+needle+" @ "+from+" ---\n"+html.slice(a,b));
+ while((from=html.indexOf(needle,from))>=0&&count<3){
+  console.log("\\n--- "+needle+" @ "+from+" ---\\n"+html.slice(Math.max(0,from-350),Math.min(html.length,from+950)));
   from+=needle.length;count++;
  }
 }
