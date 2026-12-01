@@ -261,6 +261,10 @@
   const unread=number($("kpiUnread")?.textContent);
   const newToday=number($("kpiNewToday")?.textContent);
   const healthScore=number($("healthScore")?.textContent);
+  const sourceErrors=[
+   ["người dùng",$("kpiUsersSub")?.textContent],
+   ["hộp thư",$("kpiInboxTotal")?.textContent]
+  ].filter(([,value])=>/chưa tải được|không tải được/i.test(String(value||""))).map(([name])=>name);
   const serviceRows=[...($("serviceMiniList")?.querySelectorAll(".service-row")||[])];
   const badRows=serviceRows.filter(row=>row.querySelector(".status-dot.bad"));
   const tasks=[];
@@ -288,6 +292,14 @@
     action:"Kiểm tra hệ thống"
    });
   }
+  if(sourceErrors.length){
+   tasks.push({
+    id:"system",priority:true,icon:"!",tag:"THIẾU DỮ LIỆU",
+    title:"Chưa tải được dữ liệu "+sourceErrors.join(" và "),
+    description:"Chưa thể xác nhận đầy đủ việc cần xử lý. Kiểm tra kết nối quản trị.",
+    action:"Kiểm tra hệ thống"
+   });
+  }
   if(newToday!==null&&newToday>0){
    tasks.push({
     id:"users",priority:false,icon:"+",tag:"THEO DÕI",
@@ -298,8 +310,8 @@
   }
   return {
    tasks,
-   unread,newToday,healthScore,
-   loaded:unread!==null||newToday!==null||healthScore!==null,
+   unread,newToday,healthScore,sourceErrors,
+   loaded:unread!==null||newToday!==null||healthScore!==null||sourceErrors.length>0,
    badCount:badRows.length,
    serviceCount:serviceRows.length
   };
@@ -312,7 +324,7 @@
   const snapshot=taskSnapshot();
   const signature=JSON.stringify({
    unread:snapshot.unread,newToday:snapshot.newToday,healthScore:snapshot.healthScore,
-   badCount:snapshot.badCount,serviceCount:snapshot.serviceCount
+   sourceErrors:snapshot.sourceErrors,badCount:snapshot.badCount,serviceCount:snapshot.serviceCount
   });
   if(signature===lastTaskSignature)return;
   lastTaskSignature=signature;
