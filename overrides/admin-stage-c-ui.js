@@ -21,7 +21,20 @@
  'body.tb-admin-stage-c .tb-c-beta-panel .tb-beta-admin{margin-top:12px}',
  'body.tb-admin-stage-c .tb-c-beta-panel .tb-beta-list{display:grid;gap:10px;margin:14px 0}',
  'body.tb-admin-stage-c .tb-c-beta-panel .tb-c-beta-editor{padding:12px;border:1px solid #354565;border-radius:14px;margin:15px 0;background:#0a1529}',
- 'body.tb-admin-stage-c .tb-c-beta-panel .tb-c-beta-editor summary{min-height:44px;display:flex;align-items:center;color:#dfdbff;font-weight:750;cursor:pointer}',
+ 'body.tb-admin-stage-c .tb-c-beta-panel .tb-c-beta-editor summary{list-style:none;box-sizing:border-box;width:100%;min-height:68px;display:flex;align-items:center;gap:13px;padding:12px 14px;border:1px solid #5367a2;border-radius:12px;background:linear-gradient(110deg,rgba(98,72,195,.25),rgba(18,32,56,.96));color:#f5f6ff;font-weight:850;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}',
+ 'body.tb-admin-stage-c .tb-c-beta-panel .tb-c-beta-editor summary::-webkit-details-marker{display:none}',
+ 'body.tb-admin-stage-c .tb-c-beta-panel .tb-c-beta-editor summary:hover{border-color:#9587ff;background:linear-gradient(110deg,rgba(116,92,255,.34),rgba(24,43,73,.98))}',
+ 'body.tb-admin-stage-c .tb-c-beta-panel .tb-c-beta-editor summary:focus-visible{outline:3px solid rgba(139,124,255,.55);outline-offset:3px}',
+ 'body.tb-admin-stage-c .tb-c-beta-panel .tb-c-beta-editor-plus{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:10px;background:rgba(116,92,255,.2);border:1px solid rgba(149,135,255,.42);color:#c8c0ff;font-size:25px;line-height:1}',
+ 'body.tb-admin-stage-c .tb-c-beta-panel .tb-c-beta-editor-copy{display:grid;gap:3px;min-width:0;flex:1}',
+ 'body.tb-admin-stage-c .tb-c-beta-panel .tb-c-beta-editor-copy strong{font-size:13px;font-weight:900;color:#fff}',
+ 'body.tb-admin-stage-c .tb-c-beta-panel .tb-c-beta-editor-copy small{font-size:10px;font-weight:500;line-height:1.45;color:#aab8d2}',
+ 'body.tb-admin-stage-c .tb-c-beta-panel .tb-c-beta-editor-action{display:inline-flex;align-items:center;gap:9px;flex:0 0 auto;padding:8px 10px;border:1px solid #5367a2;border-radius:9px;background:#111b31;color:#dcd7ff;font-size:10px;font-weight:850}',
+ 'body.tb-admin-stage-c .tb-c-beta-panel .tb-c-beta-editor-close{display:none}',
+ 'body.tb-admin-stage-c .tb-c-beta-panel .tb-c-beta-editor[open] .tb-c-beta-editor-open{display:none}',
+ 'body.tb-admin-stage-c .tb-c-beta-panel .tb-c-beta-editor[open] .tb-c-beta-editor-close{display:inline}',
+ 'body.tb-admin-stage-c .tb-c-beta-panel .tb-c-beta-editor-chevron{display:inline-block;font-size:15px;transition:transform .15s}',
+ 'body.tb-admin-stage-c .tb-c-beta-panel .tb-c-beta-editor[open] .tb-c-beta-editor-chevron{transform:rotate(180deg)}',
  'body.tb-admin-stage-c .tb-c-beta-panel .tb-beta-head{flex-wrap:wrap;gap:9px}',
  'body.tb-admin-stage-c .tb-c-beta-panel .tb-beta-edit,body.tb-admin-stage-c .tb-c-beta-panel .tb-beta-delete{min-height:44px}',
  'body.tb-admin-stage-c .tb-c-info{border:1px solid #344362;border-radius:12px;padding:12px;color:#bed0e9;font-size:12px;line-height:1.6;background:#111d31}',
@@ -83,7 +96,12 @@
   if(form&&list){
    panel.insertBefore(list,form);
    const details=document.createElement("details");details.className="tb-c-beta-editor";details.id="tbCBetaEditor";
-   const label=document.createElement("summary");label.textContent="Thêm hoặc chỉnh sửa phiên bản";
+   const label=document.createElement("summary");
+   label.className="tb-c-beta-editor-trigger";
+   label.setAttribute("aria-controls","tbBetaForm");
+   label.setAttribute("aria-expanded","false");
+   label.innerHTML='<span class="tb-c-beta-editor-plus" aria-hidden="true">＋</span><span class="tb-c-beta-editor-copy"><strong>Thêm phiên bản Beta mới</strong><small>Nhấn để mở biểu mẫu nhập phiên bản và link APK</small></span><span class="tb-c-beta-editor-action"><span class="tb-c-beta-editor-open">Mở biểu mẫu</span><span class="tb-c-beta-editor-close">Đóng biểu mẫu</span><span class="tb-c-beta-editor-chevron" aria-hidden="true">⌄</span></span>';
+   details.addEventListener("toggle",()=>label.setAttribute("aria-expanded",String(details.open)));
    panel.insertBefore(details,form);details.append(label,form);
    panel.addEventListener("click",event=>{
     if(event.target.closest("[data-edit-beta]"))details.open=true;
