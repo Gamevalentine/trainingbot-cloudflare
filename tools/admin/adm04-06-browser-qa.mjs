@@ -92,6 +92,7 @@ async function viewport(width){
   assert(triggerStyle.backgroundImage.includes("linear-gradient"),"Beta add control must look like an action card");
   await betaTrigger.click();
   assert.equal(await page.locator("#tbCBetaEditor[open]").count(),1);
+  await page.waitForFunction(()=>document.querySelector("#tbCBetaEditor summary")?.getAttribute("aria-expanded")==="true",undefined,{timeout:3000});
   assert.equal(await betaTrigger.getAttribute("aria-expanded"),"true");
   await page.locator('button[data-edit-beta="v473"]').evaluate(el=>el.click());
   assert.equal(await page.locator("#tbBetaVersion").inputValue(),"V4.7.3");
