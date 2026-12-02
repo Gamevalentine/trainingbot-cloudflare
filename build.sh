@@ -152,23 +152,6 @@ if(!source.includes('admin_visitor_tracking_v177.js')){
 NODE
 
 
-# Load a subtle grid texture only inside the reconstructed Admin V2 document.
-# The stylesheet is never linked from public pages.
-test -f public/admin-grid-surface-v1.css
-node <<'NODE'
-const fs=require('fs');
-const file='public/admin.html';
-let source=fs.readFileSync(file,'utf8');
-if(!source.includes('admin-grid-surface-v1.css')){
-  const marker='document.open();document.write(h);document.close()';
-  if(!source.includes(marker))throw new Error('Admin V2 loader marker not found for grid surface');
-  const patch=`h=h.replace('</head>','<link rel="stylesheet" href="/admin-grid-surface-v1.css?v=2"></head>');${marker}`;
-  source=source.replace(marker,patch);
-}
-source=source.replace('admin-grid-surface-v1.css?v=1','admin-grid-surface-v1.css?v=2');
-if(!source.includes('admin-grid-surface-v1.css?v=2'))throw new Error('Admin grid stylesheet version not updated');
-fs.writeFileSync(file,source);
-NODE
 
 # Build a lightweight client-side search index from public HTML only.
 # Admin pages and duplicate legacy update routes are intentionally excluded.
@@ -487,8 +470,12 @@ for (const file of walk(root)) {
 
   html = upsertHead(html, /<link\b[^>]*rel=["']canonical["'][^>]*>/i,
     '<link rel="canonical" href="' + escapeAttr(canonical) + '">');
-  html = upsertHead(html, /<link\b[^>]*rel=["']icon["'][^>]*>/i,
-    '<link rel="icon" href="/trainingbot-logo-v110.png?v=110" type="image/png">');
+  // Normalize browser-tab icons: remove both icon and shortcut-icon declarations
+  // so no legacy favicon.svg can override the approved circular TrainingBot logo.
+  html = html.replace(/<link\\b(?=[^>]*\\brel=["'](?:icon|shortcut icon)["'])[^>]*>\\s*/gi, '');
+  html = html.replace(/<\\/head>/i,
+    '  <link rel="icon" href="/trainingbot-logo-v110.png?v=111" type="image/png">\\n' +
+    '  <link rel="shortcut icon" href="/trainingbot-logo-v110.png?v=111" type="image/png">\\n</head>');
   html = upsertHead(html, /<link\b[^>]*rel=["']alternate["'][^>]*hreflang=["']vi-VN["'][^>]*>/i,
     '<link rel="alternate" hreflang="vi-VN" href="' + escapeAttr(canonical) + '">');
 
