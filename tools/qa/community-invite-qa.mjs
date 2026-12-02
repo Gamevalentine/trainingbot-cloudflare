@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 
-const dir="public",cssTag="/community-invite-v1.css?v=2",jsTag="/community-invite-v1.js?v=3";
+const dir="public",cssTag="/community-invite-v1.css?v=2",jsTag="/community-invite-v1.js?v=4";
 const main=["index.html","ban-cap-nhat.html","news.html","wiki.html","community.html","contact.html"];
 for(const name of main){
   const source=fs.readFileSync(path.join(dir,name),"utf8");
@@ -47,7 +47,7 @@ assert(js.includes('sessionStorage.setItem'));
 assert(js.includes('event.key==="Escape"'));
 
 // Test actual browser-side JS in a minimal native DOM simulation.
-function boot(memory){
+function boot(memory,now="2026-12-05T11:00:00.000Z"){
   const callbacks={};
   class Element{
     constructor(tag){
@@ -71,9 +71,35 @@ function boot(memory){
     removeEventListener:k=>{delete callbacks[k];}
   };
   const sessionStorage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,String(v))};
-  vm.runInNewContext(js,{document,sessionStorage},{timeout:1000});
+  const FixedDate=class extends Date{
+    constructor(...args){if(args.length)super(...args);else super(now);}
+  };
+  vm.runInNewContext(js,{document,sessionStorage,Date:FixedDate},{timeout:1000});
   return {body,document,callbacks,overlay:body.children[0],memory};
 }
+// Schedule regression: Vietnam local time, Saturday/Sunday from 18:00 only.
+for(const [label,instant] of [
+  ["Saturday before 18:00","2026-12-05T10:59:00.000Z"],
+  ["Sunday before 18:00","2026-12-06T10:59:00.000Z"],
+  ["Monday evening","2026-12-07T11:00:00.000Z"],
+  ["Friday evening","2026-12-04T13:00:00.000Z"]
+]){
+  const outside=boot(new Map(),instant);
+  assert.equal(outside.overlay,undefined,label+" must not create the popup");
+  assert(!outside.body.classList.contains("tb-community-invite-active"),
+    label+" must not lock page scrolling");
+}
+const daytimeMemory=new Map();
+const daytime=boot(daytimeMemory,"2026-12-05T10:00:00.000Z");
+assert.equal(daytime.overlay,undefined,"Saturday daytime must not show the popup");
+assert(!daytimeMemory.has("tb-community-invite-seen-v1"),
+  "An ineligible visit must not consume the session invitation");
+const night=boot(daytimeMemory,"2026-12-05T11:00:00.000Z");
+assert(night.overlay&&!night.overlay.hidden,
+  "The same session may see the popup once Saturday evening");
+const sundayLate=boot(new Map(),"2026-12-06T16:59:00.000Z");
+assert(sundayLate.overlay&&!sundayLate.overlay.hidden,
+  "Sunday 23:59 Vietnam time is eligible");
 const memory=new Map();
 const first=boot(memory);
 assert(first.overlay&&!first.overlay.hidden,"New visitor sees modal on arrival");
