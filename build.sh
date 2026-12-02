@@ -16,6 +16,8 @@ cp -a "$TMP_DIR/public" ./public
 if [[ -d overrides ]]; then
   cp -a overrides/. public/
 fi
+# Require the existing, approved TrainingBot robot logo for the browser-tab favicon.
+test -s public/trainingbot-logo-v110.png
 
 # Admin V2 has exactly one canonical document: /admin.html.
 # Remove any legacy /admin/ directory copied from the historical source,
@@ -284,7 +286,7 @@ const origin = 'https://trainingbot.io.vn';
 // LIC-06.2: generic independently authored TrainingBot social preview (generated in postbuild.sh).
 // This is a metadata-only default, not a replacement for article-specific images.
 const defaultShareImage = origin + '/editorial-original-trainingbot-share.png';
-const logoUrl = origin + '/favicon.svg';
+const logoUrl = origin + '/trainingbot-logo-v110.png';
 
 const coreSeo = {
   'index.html': {
@@ -467,7 +469,7 @@ for (const file of walk(root)) {
   html = upsertHead(html, /<link\b[^>]*rel=["']canonical["'][^>]*>/i,
     '<link rel="canonical" href="' + escapeAttr(canonical) + '">');
   html = upsertHead(html, /<link\b[^>]*rel=["']icon["'][^>]*>/i,
-    '<link rel="icon" href="/favicon.svg" type="image/svg+xml">');
+    '<link rel="icon" href="/trainingbot-logo-v110.png?v=110" type="image/png">');
   html = upsertHead(html, /<link\b[^>]*rel=["']alternate["'][^>]*hreflang=["']vi-VN["'][^>]*>/i,
     '<link rel="alternate" hreflang="vi-VN" href="' + escapeAttr(canonical) + '">');
 
