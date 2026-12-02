@@ -1,5 +1,8 @@
 name: TrainingBot Admin Grid Surface QA
 on:
+  push:
+    branches:
+      - feature/admin-grid-background-v1
   pull_request:
     branches:
       - main
