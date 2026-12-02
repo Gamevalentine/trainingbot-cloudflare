@@ -96,6 +96,7 @@ async function viewport(width){
 
   await page.locator('button[data-edit-post="qa-draft"]').click();
   await page.waitForSelector("#tbRichPostModal.open",{timeout:8000});
+  await page.waitForFunction(()=>document.querySelector("#tbRichStatus")?.textContent?.includes("Đang chỉnh bản nháp"),undefined,{timeout:9000});
   assert.equal(await page.locator("#tbRichTitle").inputValue(),"Bản nháp chưa công khai");
   const editorStyle=await page.locator("#tbRichPostModal .tb-rich-dialog").evaluate(el=>({width:el.getBoundingClientRect().width,background:getComputedStyle(el).backgroundColor}));
   assert(editorStyle.width>300,"Rich editor dialog did not size correctly");
