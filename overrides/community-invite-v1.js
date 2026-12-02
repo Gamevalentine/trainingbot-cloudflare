@@ -19,8 +19,8 @@
       const data=await response.json();
       const settings=data?.settings;
       if(!data?.ok||!settings||typeof settings.enabled!=="boolean"||
-         !Array.isArray(settings.days)||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(settings.start_time||"")||
-         !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(settings.end_time||"")||
+         !Array.isArray(settings.days)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(settings.start_time||"")||
+         !/^([01]\d|2[0-3]):[0-5]\d$/.test(settings.end_time||"")||
          settings.start_time>=settings.end_time||
          settings.timezone!=="Asia/Ho_Chi_Minh")return null;
       return settings;
