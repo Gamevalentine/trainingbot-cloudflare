@@ -100,8 +100,41 @@ assert(night.overlay&&!night.overlay.hidden,
 const sundayLate=boot(new Map(),"2026-12-06T16:59:00.000Z");
 assert(sundayLate.overlay&&!sundayLate.overlay.hidden,
   "Sunday 23:59 Vietnam time is eligible");
-const memory=new Map();
-const first=boot(memory);
+// Schedule regression: default weekend evenings in Vietnam time.
+for(const [label,instant] of [
+  ["Saturday before 18:00","2026-12-05T10:59:00.000Z"],
+  ["Sunday before 18:00","2026-12-06T10:59:00.000Z"],
+  ["Monday evening","2026-12-07T11:00:00.000Z"],
+  ["Friday evening","2026-12-04T13:00:00.000Z"]
+]){
+  const outside=await boot(new Map(),instant);
+  assert.equal(outside.overlay,undefined,label+" must not create the popup");
+  assert(!outside.body.classList.contains("tb-community-invite-active"),
+    label+" must not lock page scrolling");
+}
+const daytimeMemory=new Map();
+const daytime=await boot(daytimeMemory,"2026-12-05T10:00:00.000Z");
+assert.equal(daytime.overlay,undefined,"Saturday daytime must not show the popup");
+assert(!daytimeMemory.has("tb-community-invite-seen-v1"),
+  "An ineligible visit must not consume the session invitation");
+const night=await boot(daytimeMemory,"2026-12-05T11:00:00.000Z");
+assert(night.overlay&&!night.overlay.hidden,
+  "The same session may see the popup once Saturday evening");
+const sundayLate=await boot(new Map(),"2026-12-06T16:59:00.000Z");
+assert(sundayLate.overlay&&!sundayLate.overlay.hidden,
+  "Sunday 23:59 Vietnam time is eligible");
+const customMonday={enabled:true,days:[1],start_time:"07:30",end_time:"08:45",timezone:"Asia/Ho_Chi_Minh"};
+const customBefore=await boot(new Map(),"2026-12-07T00:29:00.000Z",customMonday);
+assert.equal(customBefore.overlay,undefined,"Custom schedule must not show before its start time");
+const customStart=await boot(new Map(),"2026-12-07T00:30:00.000Z",customMonday);
+assert(customStart.overlay&&!customStart.overlay.hidden,"Admin custom Monday schedule must be honored");
+const disabled=await boot(new Map(),"2026-12-05T11:00:00.000Z",{...DEFAULT_SETTINGS,enabled:false});
+assert.equal(disabled.overlay,undefined,"Disabled popup must never appear");
+const unavailable=await boot(new Map(),"2026-12-05T11:00:00.000Z",DEFAULT_SETTINGS,"error");
+assert.equal(unavailable.overlay,undefined,"A failed settings request must fail closed");
+assert.equal(customStart.fetchCalls[0].url,"/api/v72/community-invite");
+assert.equal(customStart.fetchCalls[0].options.cache,"no-store");
+const first=await boot(memory);
 assert(first.overlay&&!first.overlay.hidden,"New visitor sees modal on arrival");
 assert(first.body.classList.contains("tb-community-invite-active"),"Background scroll is locked");
 const card=first.overlay.children[0],x=card.children[0],buttons=card.children[5],later=card.children[6];
@@ -132,13 +165,13 @@ assert(first.overlay.hidden,"Dismiss restores site access");
 assert.equal(memory.get("tb-community-invite-seen-v1"),"1");
 assert(!first.body.classList.contains("tb-community-invite-active"));
 
-const second=boot(memory);
+const second=await boot(memory);
 assert.equal(second.overlay,undefined,"No repeated popup within session");
-const next=boot(new Map());
+const next=await boot(new Map());
 assert(next.overlay&&!next.overlay.hidden,"Fresh tab session gets a welcome");
 next.callbacks.keydown({key:"Escape",preventDefault(){}});
 assert(next.overlay.hidden,"Escape closes without forcing community membership");
-const joined=boot(new Map());
+const joined=await boot(new Map());
 joined.overlay.children[0].children[5].children[0].listeners.click();
 assert(joined.overlay.hidden,"Telegram click dismisses modal while opening new tab");
 
