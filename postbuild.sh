@@ -156,6 +156,21 @@ grep -q 'admin-six-groups-v5.js' public/admin.html
 grep -q 'admin-command-center-v1.js' public/admin.html
 grep -q 'admin-dashboard-overview-v1.js' public/admin.html
 
+# ADMIN-COMMUNITY-INVITE-01: add protected popup schedule controls to the existing System panel.
+test -f public/admin-community-invite-settings-v1.js
+node --check public/admin-community-invite-settings-v1.js
+node tools/qa/community-invite-settings-qa.mjs
+node <<'NODE'
+const fs=require("node:fs"),file="public/admin.html";
+let html=fs.readFileSync(file,"utf8");
+const marker="document.open();document.write(h);document.close()";
+if(!html.includes(marker)||!html.includes("admin-six-groups-v5.js"))throw Error("Community invite Admin controls require Admin V5 loader");
+if(html.includes("admin-community-invite-settings-v1.js"))throw Error("Community invite Admin controls already injected");
+const attach=';setTimeout(()=>{const s=document.createElement("script");s.id="tbAdminCommunityInviteSettingsScript";s.src="/admin-community-invite-settings-v1.js?v=1";document.body?.append(s)},0)';
+html=html.replace(marker,marker+attach);
+fs.writeFileSync(file,html);
+NODE
+grep -q 'admin-community-invite-settings-v1.js' public/admin.html
 # Admin V5 isolated fake-data Preview; NEVER emit Demo from main/Production.
 if [[ "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-admin-six-groups-20261029" || "${TRAININGBOT_LOCAL_DEMO:-}" == "1" ]]; then
   test -f public/admin-demo-runtime.js
@@ -460,5 +475,5 @@ grep -Fq 'https://discord.com/invite/5BVF9YeFCM' public/community-invite-v1.js
 grep -Fq 'https://discord.com/invite/5BVF9YeFCM' public/footer_v135.js
 grep -Fq 'https://discord.com/invite/5BVF9YeFCM' public/community.html
 grep -Fq 'https://discord.com/invite/5BVF9YeFCM' public/contact.html
-grep -Fq 'community-invite-v1.js?v=4' public/index.html
+grep -Fq 'community-invite-v1.js?v=5' public/index.html
 grep -Fq 'footer_v135.js?v=207' public/index.html

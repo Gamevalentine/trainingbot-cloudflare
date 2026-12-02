@@ -1,5 +1,5 @@
-/* TrainingBot public community welcome - Saturday/Sunday evenings only (Vietnam time).
-   Shows once per tab session. No tracking, cookies, analytics or remote code. */
+/* TrainingBot public community welcome - schedule controlled from Admin Center.
+   Shows once per tab session. Reads only the public schedule endpoint. */
 "use strict";
 (()=>{
   const FLAG="tb-community-invite-seen-v1";
@@ -9,20 +9,39 @@
   function markSeen(){
     try{sessionStorage.setItem(FLAG,"1");}catch{/* private mode still works */}
   }
-  function isWeekendEvening(now=new Date()){
+  async function loadSchedule(){
+    try{
+      const response=await fetch("/api/v72/community-invite",{
+        method:"GET",cache:"no-store",credentials:"same-origin",
+        headers:{Accept:"application/json"}
+      });
+      if(!response.ok)return null;
+      const data=await response.json();
+      const settings=data?.settings;
+      if(!data?.ok||!settings||typeof settings.enabled!=="boolean"||
+         !Array.isArray(settings.days)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(settings.start_time||"")||
+         !/^([01]\d|2[0-3]):[0-5]\d$/.test(settings.end_time||"")||
+         settings.start_time>=settings.end_time||
+         settings.timezone!=="Asia/Ho_Chi_Minh")return null;
+      return settings;
+    }catch{return null;}
+  }
+  function isWithinSchedule(settings,now=new Date()){
+    if(!settings||settings.enabled!==true)return false;
     try{
       const parts=new Intl.DateTimeFormat("en-US",{
-        timeZone:"Asia/Ho_Chi_Minh",
+        timeZone:settings.timezone,
         weekday:"short",
         hour:"2-digit",
+        minute:"2-digit",
         hourCycle:"h23"
       }).formatToParts(now);
       const local=Object.fromEntries(parts.map(part=>[part.type,part.value]));
-      return (local.weekday==="Sat"||local.weekday==="Sun")&&Number(local.hour)>=18;
-    }catch{
-      // Fail closed if the browser cannot determine Vietnam local time.
-      return false;
-    }
+      const day=({Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6})[local.weekday];
+      const time=local.hour+":"+local.minute;
+      return Number.isInteger(day)&&settings.days.includes(day)&&
+        time>=settings.start_time&&time<=settings.end_time;
+    }catch{return false;}
   }
   function make(tag,klass,label){
     const node=document.createElement(tag);
@@ -30,8 +49,10 @@
     if(label!==undefined)node.textContent=label;
     return node;
   }
-  function init(){
-    if(!isWeekendEvening()||seen()||document.querySelector("[data-tb-community-invite]"))return;
+  async function init(){
+    if(seen()||document.querySelector("[data-tb-community-invite]"))return;
+    const settings=await loadSchedule();
+    if(!isWithinSchedule(settings)||seen()||document.querySelector("[data-tb-community-invite]"))return;
     const previous=document.activeElement;
     const veil=make("div","tb-community-invite");
     veil.hidden=true;
@@ -129,6 +150,6 @@
     x.focus({preventScroll:true});
   }
   if(document.readyState==="loading")
-    document.addEventListener("DOMContentLoaded",init,{once:true});
-  else init();
+    document.addEventListener("DOMContentLoaded",()=>{void init();},{once:true});
+  else void init();
 })();
