@@ -79,10 +79,10 @@
   align-items:center!important;
   justify-content:center!important;
   padding:0 19px!important;
-  border:1px solid rgba(255,255,255,.48)!important;
+  border:1px solid rgba(255,255,255,.22)!important;
   border-radius:12px!important;
-  background:linear-gradient(112deg,#7663ff 0%,#477dff 52%,#10bcd2 100%)!important;
-  box-shadow:0 8px 22px rgba(48,105,235,.38),0 0 0 3px rgba(88,122,255,.16),inset 0 1px 0 rgba(255,255,255,.28)!important;
+  background:linear-gradient(110deg,#ff8a1f 0%,#ff6818 52%,#f04a12 100%)!important;
+  box-shadow:0 8px 22px rgba(255,105,24,.28),0 0 0 3px rgba(255,132,40,.12),inset 0 1px 0 rgba(255,255,255,.24)!important;
   color:#fff!important;
   font-size:13px!important;
   font-weight:900!important;
@@ -95,7 +95,7 @@
 .announcement-inner>a:hover{
   transform:translateY(-2px)!important;
   filter:brightness(1.13)!important;
-  box-shadow:0 11px 27px rgba(48,105,235,.48),0 0 0 4px rgba(88,122,255,.20),inset 0 1px 0 rgba(255,255,255,.3)!important;
+  box-shadow:0 11px 27px rgba(255,105,24,.42),0 0 0 4px rgba(255,132,40,.18),inset 0 1px 0 rgba(255,255,255,.3)!important;
 }
 .announcement-inner>a:focus-visible{
   outline:3px solid #c5f2ff!important;
