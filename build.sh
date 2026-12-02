@@ -151,6 +151,23 @@ if(!source.includes('admin_visitor_tracking_v177.js')){
 }
 NODE
 
+
+# Load a subtle grid texture only inside the reconstructed Admin V2 document.
+# The stylesheet is never linked from public pages.
+test -f public/admin-grid-surface-v1.css
+node <<'NODE'
+const fs=require('fs');
+const file='public/admin.html';
+let source=fs.readFileSync(file,'utf8');
+if(!source.includes('admin-grid-surface-v1.css')){
+  const marker='document.open();document.write(h);document.close()';
+  if(!source.includes(marker))throw new Error('Admin V2 loader marker not found for grid surface');
+  const patch=`h=h.replace('</head>','<link rel="stylesheet" href="/admin-grid-surface-v1.css?v=1"></head>');${marker}`;
+  source=source.replace(marker,patch);
+  fs.writeFileSync(file,source);
+}
+NODE
+
 # Build a lightweight client-side search index from public HTML only.
 # Admin pages and duplicate legacy update routes are intentionally excluded.
 node <<'NODE'
