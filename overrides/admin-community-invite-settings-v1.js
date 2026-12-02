@@ -32,7 +32,7 @@
   ".tb-ci-admin-day input{width:16px;height:16px;accent-color:#69d6c9}",
   ".tb-ci-admin-times{display:grid;gap:12px}",
   ".tb-ci-admin-time{display:grid;gap:7px;color:#aabbd2;font-size:11px;font-weight:700}",
-  ".tb-ci-admin-time input{width:100%;min-height:43px;padding:8px 11px;border:1px solid #405a78;border-radius:9px;background:#091729;color:#f2f7ff;font:750 14px/1.2 inherit;color-scheme:dark}",
+  ".tb-ci-admin-time input{width:100%;min-height:43px;padding:8px 11px;border:1px solid #405a78;border-radius:9px;background:#091729;color:#f2f7ff;font:inherit;font-size:14px;font-weight:750;line-height:1.2;color-scheme:dark}",
   ".tb-ci-admin input:focus-visible,.tb-ci-admin button:focus-visible{outline:2px solid #75e3d5;outline-offset:2px}",
   ".tb-ci-admin-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:15px}",
   ".tb-ci-admin-actions button{min-height:42px;padding:9px 14px;border:1px solid #3b5575;border-radius:10px;background:#172a43;color:#dce9fb;font-size:11px;font-weight:850;cursor:pointer}",
