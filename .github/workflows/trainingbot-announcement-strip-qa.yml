@@ -2,7 +2,7 @@ name: TrainingBot Announcement Strip QA
 on:
   push:
     branches:
-      - feature/announcement-strip-compact-v3
+      - feature/announcement-strip-original-size-v4
   pull_request:
     branches:
       - main
@@ -31,16 +31,17 @@ jobs:
           const assert=require("node:assert/strict");
           const html=fs.readFileSync("public/index.html","utf8");
           const css=fs.readFileSync("public/announcement_highlight_v1.css","utf8");
-          assert(html.includes('announcement_highlight_v1.css?v=3'),"Homepage is missing the announcement stylesheet");
+          assert(html.includes('announcement_highlight_v1.css?v=4'),"Homepage is missing the announcement stylesheet");
           assert(html.includes('class="announcement"'),"Homepage announcement strip is missing");
           for(const selector of [".announcement{",".announcement-badge{",".announcement-text{",".announcement-inner>a{","@media(max-width:600px)","@media(max-width:380px)","prefers-reduced-motion"]){
             assert(css.includes(selector),"Missing announcement styling rule: "+selector);
           }
           assert(css.includes("linear-gradient"),"Announcement strip must have its own gradient treatment");
           assert(css.includes("focus-visible"),"Announcement CTA must have a visible keyboard focus state");
-          assert(css.includes("min-height:58px!important"),"Desktop announcement strip must stay compact");
-          assert(css.includes("font-size:14px!important"),"Announcement text must retain compact sizing");
-          assert(css.includes("min-height:34px!important"),"Announcement CTA must retain compact sizing");
+          assert(css.includes("min-height:40px!important"),"Announcement strip must return to its original 40px height");
+          assert(css.includes("min-height:24px!important"),"Announcement CTA must stay compact");
+          assert(css.includes("padding:5px 9px!important"),"Announcement badge must use original compact padding");
+          assert(!css.includes("min-height:58px!important"),"Oversized announcement height must not return");
           assert(css.includes("#ff8a1f"),"Announcement CTA must use the approved orange treatment");
           console.log("TrainingBot announcement strip QA: PASS");
           NODE
