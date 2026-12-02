@@ -38,5 +38,9 @@ jobs:
           }
           assert(css.includes("linear-gradient"),"Announcement strip must have its own gradient treatment");
           assert(css.includes("focus-visible"),"Announcement CTA must have a visible keyboard focus state");
+          assert(css.includes("min-height:58px!important"),"Desktop announcement strip must stay compact");
+          assert(css.includes("font-size:14px!important"),"Announcement text must retain compact sizing");
+          assert(css.includes("min-height:34px!important"),"Announcement CTA must retain compact sizing");
+          assert(css.includes("#ff8a1f"),"Announcement CTA must use the approved orange treatment");
           console.log("TrainingBot announcement strip QA: PASS");
           NODE
