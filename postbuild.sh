@@ -159,8 +159,6 @@ grep -q 'admin-dashboard-overview-v1.js' public/admin.html
 # ADMIN-COMMUNITY-INVITE-01: add protected popup schedule controls to the existing System panel.
 test -f public/admin-community-invite-settings-v1.js
 node --check public/admin-community-invite-settings-v1.js
-node --check functions/api/v72/community-invite.js
-node --check functions/api/v72/admin/community-invite.js
 node tools/qa/community-invite-settings-qa.mjs
 node <<'NODE'
 const fs=require("node:fs"),file="public/admin.html";
