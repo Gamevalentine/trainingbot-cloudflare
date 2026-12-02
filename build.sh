@@ -162,10 +162,12 @@ let source=fs.readFileSync(file,'utf8');
 if(!source.includes('admin-grid-surface-v1.css')){
   const marker='document.open();document.write(h);document.close()';
   if(!source.includes(marker))throw new Error('Admin V2 loader marker not found for grid surface');
-  const patch=`h=h.replace('</head>','<link rel="stylesheet" href="/admin-grid-surface-v1.css?v=1"></head>');${marker}`;
+  const patch=`h=h.replace('</head>','<link rel="stylesheet" href="/admin-grid-surface-v1.css?v=2"></head>');${marker}`;
   source=source.replace(marker,patch);
-  fs.writeFileSync(file,source);
 }
+source=source.replace(/admin-grid-surface-v1\\.css\\?v=\\d+/g,'admin-grid-surface-v1.css?v=2');
+if(!source.includes('admin-grid-surface-v1.css?v=2'))throw new Error('Admin grid stylesheet version not updated');
+fs.writeFileSync(file,source);
 NODE
 
 # Build a lightweight client-side search index from public HTML only.
