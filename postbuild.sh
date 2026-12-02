@@ -460,5 +460,5 @@ grep -Fq 'https://discord.com/invite/5BVF9YeFCM' public/community-invite-v1.js
 grep -Fq 'https://discord.com/invite/5BVF9YeFCM' public/footer_v135.js
 grep -Fq 'https://discord.com/invite/5BVF9YeFCM' public/community.html
 grep -Fq 'https://discord.com/invite/5BVF9YeFCM' public/contact.html
-grep -Fq 'community-invite-v1.js?v=4' public/index.html
+grep -Fq 'community-invite-v1.js?v=5' public/index.html
 grep -Fq 'footer_v135.js?v=207' public/index.html
