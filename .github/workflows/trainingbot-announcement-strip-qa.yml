@@ -2,7 +2,7 @@ name: TrainingBot Announcement Strip QA
 on:
   push:
     branches:
-      - feature/announcement-strip-highlight-v1
+      - feature/announcement-strip-compact-v3
   pull_request:
     branches:
       - main
@@ -31,7 +31,7 @@ jobs:
           const assert=require("node:assert/strict");
           const html=fs.readFileSync("public/index.html","utf8");
           const css=fs.readFileSync("public/announcement_highlight_v1.css","utf8");
-          assert(html.includes('announcement_highlight_v1.css?v=1'),"Homepage is missing the announcement stylesheet");
+          assert(html.includes('announcement_highlight_v1.css?v=3'),"Homepage is missing the announcement stylesheet");
           assert(html.includes('class="announcement"'),"Homepage announcement strip is missing");
           for(const selector of [".announcement{",".announcement-badge{",".announcement-text{",".announcement-inner>a{","@media(max-width:600px)","@media(max-width:380px)","prefers-reduced-motion"]){
             assert(css.includes(selector),"Missing announcement styling rule: "+selector);
