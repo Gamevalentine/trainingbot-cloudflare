@@ -97,7 +97,7 @@
  #tbPostManager .tb-post-filters{grid-template-columns:minmax(0,1fr)}
  #tbPostManager .tb-post-row{padding:13px}
  #tbPostManager .tb-post-row h4{font-size:14px}
- #tbPostManager .tb-post-row-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #tbPostManager .tb-post-row-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  #tbManualPostModal{padding:8px}
  #tbManualPostModal .tb-post-dialog{max-height:98dvh;border-radius:15px}
  #tbManualPostModal .tb-post-dialog-head{padding:15px}
