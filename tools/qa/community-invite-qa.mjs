@@ -38,8 +38,10 @@ for(const brand of ["telegram","discord"]){
 assert.match(css,/position:fixed;inset:0;z-index:99991/);
 assert.match(css,/max-height:calc\(100dvh - 32px\)/);
 assert.match(css,/@media\(max-width:480px\)/);
-assert(!/localStorage|document\.cookie|fetch\(|XMLHttpRequest|innerHTML/.test(js),
-  "Modal is not allowed to track, create unsafe DOM or make API calls");
+assert(!/localStorage|document\.cookie|XMLHttpRequest|innerHTML/.test(js),
+  "Modal must not track visitors or create unsafe DOM");
+assert(js.includes('fetch("/api/v72/community-invite"'),
+  "Modal must read the Admin-managed schedule from the same-origin public endpoint");
 assert(js.includes('https://t.me/TraininggBott'));
 assert(js.includes('https://discord.com/invite/5BVF9YeFCM'));
 assert(js.includes('aria-modal'));
