@@ -1,5 +1,5 @@
-/* TrainingBot public community welcome - first view per tab session.
-   No tracking, cookies, analytics or remote code. Visitors may always close. */
+/* TrainingBot public community welcome - Saturday/Sunday evenings only (Vietnam time).
+   Shows once per tab session. No tracking, cookies, analytics or remote code. */
 "use strict";
 (()=>{
   const FLAG="tb-community-invite-seen-v1";
@@ -9,6 +9,21 @@
   function markSeen(){
     try{sessionStorage.setItem(FLAG,"1");}catch{/* private mode still works */}
   }
+  function isWeekendEvening(now=new Date()){
+    try{
+      const parts=new Intl.DateTimeFormat("en-US",{
+        timeZone:"Asia/Ho_Chi_Minh",
+        weekday:"short",
+        hour:"2-digit",
+        hourCycle:"h23"
+      }).formatToParts(now);
+      const local=Object.fromEntries(parts.map(part=>[part.type,part.value]));
+      return (local.weekday==="Sat"||local.weekday==="Sun")&&Number(local.hour)>=18;
+    }catch{
+      // Fail closed if the browser cannot determine Vietnam local time.
+      return false;
+    }
+  }
   function make(tag,klass,label){
     const node=document.createElement(tag);
     if(klass)node.className=klass;
@@ -16,7 +31,7 @@
     return node;
   }
   function init(){
-    if(seen()||document.querySelector("[data-tb-community-invite]"))return;
+    if(!isWeekendEvening()||seen()||document.querySelector("[data-tb-community-invite]"))return;
     const previous=document.activeElement;
     const veil=make("div","tb-community-invite");
     veil.hidden=true;
