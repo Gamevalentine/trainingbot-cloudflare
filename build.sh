@@ -55,6 +55,15 @@ while IFS= read -r -d '' page; do
   if ! grep -q 'header_search_v152\.js' "$page"; then
     sed -i 's#</body>#  <script defer src="/header_search_v152.js?v=182"></script>\n</body>#' "$page"
   fi
+  # Add the live Vietnam clock only to public pages using the shared site header.
+  if grep -q 'class="site-header"' "$page" && grep -q 'class="header-actions"' "$page"; then
+    if ! grep -q 'home_clock_v1\.css' "$page"; then
+      sed -i 's#</head>#  <link rel="stylesheet" href="/home_clock_v1.css?v=1">\n</head>#' "$page"
+    fi
+    if ! grep -q 'home_clock_v1\.js' "$page"; then
+      sed -i 's#</body>#  <script defer src="/home_clock_v1.js?v=1"></script>\n</body>#' "$page"
+    fi
+  fi
   case "$page" in
     public/404.html|public/account.html|public/mobile/*|public/mobile_recovered_v79/*|public/wiki_recovered/*)
       ;;
@@ -72,6 +81,12 @@ done < <(find public -type f -name '*.html' -print0)
 
 test -f public/visitor_tracking_v177.js
 node --check public/visitor_tracking_v177.js >/dev/null
+test -f public/home_clock_v1.css
+test -f public/home_clock_v1.js
+node --check public/home_clock_v1.js >/dev/null
+grep -Fq 'home_clock_v1.css?v=1' public/index.html
+grep -Fq 'home_clock_v1.js?v=1' public/index.html
+! grep -Fq 'home_clock_v1.' public/admin.html
 test -f public/ad_placeholder_test_v179.js
 node --check public/ad_placeholder_test_v179.js >/dev/null
 

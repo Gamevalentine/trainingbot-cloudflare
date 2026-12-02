@@ -1,0 +1,50 @@
+name: TrainingBot Public Vietnam Clock QA
+on:
+  push:
+    branches:
+      - feature/public-header-vietnam-clock-v1
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'build.sh'
+      - 'overrides/home_clock_v1.css'
+      - 'overrides/home_clock_v1.js'
+      - '.github/workflows/trainingbot-public-header-clock-qa.yml'
+permissions:
+  contents: read
+jobs:
+  public-header-clock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and check public clock integration
+        run: |
+          bash -n build.sh
+          bash -n postbuild.sh
+          npm run build
+          node --check public/home_clock_v1.js
+          node <<'NODE'
+          const fs=require("node:fs");
+          const assert=require("node:assert/strict");
+          for(const page of ["index.html","community.html","news.html"]){
+            const html=fs.readFileSync("public/"+page,"utf8");
+            assert(html.includes('home_clock_v1.css?v=1'),page+" missing clock CSS");
+            assert(html.includes('home_clock_v1.js?v=1'),page+" missing clock JS");
+          }
+          const admin=fs.readFileSync("public/admin.html","utf8");
+          assert(!admin.includes("home_clock_v1."),"Admin must remain untouched");
+          const js=fs.readFileSync("public/home_clock_v1.js","utf8");
+          assert(js.includes('Asia/Ho_Chi_Minh'),"Clock must use Vietnam timezone");
+          assert(js.includes('Intl.DateTimeFormat'),"Clock must use locale-aware formatting");
+          assert(js.includes('window.setInterval(update, 1000)'),"Clock must update every second");
+          assert(!js.includes("fetch("),"Clock must not make network requests");
+          const css=fs.readFileSync("public/home_clock_v1.css","utf8");
+          assert(css.includes("@media(max-width:600px)"),"Clock must compact on mobile");
+          assert(css.includes("@media(max-width:380px)"),"Clock must adapt to narrow phones");
+          console.log("TrainingBot public Vietnam clock QA: PASS");
+          NODE
