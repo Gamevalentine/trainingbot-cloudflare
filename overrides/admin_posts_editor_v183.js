@@ -44,6 +44,65 @@
 .tb-rich-status{min-height:20px;margin:12px 0 6px;color:#8fa0ba;font-size:10px;line-height:1.45}.tb-rich-status.ok{color:#86efac}.tb-rich-status.error{color:#fda4af}.tb-rich-status a{color:#aef5ff;font-weight:900}
 .tb-rich-save{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 @media(max-width:820px){.tb-rich-modal{padding:6px}.tb-rich-dialog{height:98vh;border-radius:14px}.tb-rich-body{grid-template-columns:1fr}.tb-rich-side{border-left:0;border-top:1px solid #202d45}.tb-rich-fields{grid-template-columns:1fr}.tb-rich-editor{min-height:390px;padding:16px}.tb-rich-toolbar{top:-16px}.tb-post-row-actions{grid-template-columns:1fr 1fr!important}.tb-post-edit{width:100%;box-sizing:border-box}}
+
+/* Admin post editor polish — styles are scoped to the existing editor modal. */
+#tbRichPostModal .tb-rich-dialog{width:min(1240px,100%);height:min(940px,96dvh);grid-template-rows:auto minmax(0,1fr);border-color:#344964;border-radius:20px;background:#0e1a2b;box-shadow:0 32px 90px rgba(0,0,0,.48)}
+#tbRichPostModal .tb-rich-head{padding:18px 22px;border-color:#2a3e58;background:#101f33}
+#tbRichPostModal .tb-rich-head h3{color:#f4f8ff;font-size:21px;font-weight:850;letter-spacing:-.02em}
+#tbRichPostModal .tb-rich-head small{color:#a4b7ce;font-size:12px;line-height:1.5}
+#tbRichPostModal .tb-rich-close{width:42px;height:42px;border-color:#405875;background:#1a2d44;color:#e5effb}
+#tbRichPostModal .tb-rich-body{grid-template-columns:minmax(0,1fr) 310px;background:#0e1a2b}
+#tbRichPostModal .tb-rich-main{padding:22px;background:#0e1a2b}
+#tbRichPostModal .tb-rich-side{padding:20px;border-color:#2a3e58;background:#101e31}
+#tbRichPostModal .tb-rich-fields{grid-template-columns:minmax(0,1fr) minmax(190px,.42fr);gap:14px;margin-bottom:14px}
+#tbRichPostModal .tb-rich-field{gap:8px}
+#tbRichPostModal .tb-rich-field label{color:#c0d0e4;font-size:11px;letter-spacing:.045em}
+#tbRichPostModal .tb-rich-field :is(input,select,textarea){min-height:46px;border-color:#354b66;border-radius:11px;background:#091629;color:#f1f6fd;font-size:14px}
+#tbRichPostModal .tb-rich-field :is(input,select,textarea):focus{border-color:#60a5fa;box-shadow:0 0 0 3px rgba(96,165,250,.12)}
+#tbRichPostModal .tb-rich-toolbar{top:-22px;gap:7px;padding:12px;margin-bottom:14px;border-color:#344964;border-radius:13px;background:rgba(16,31,51,.97);box-shadow:0 9px 25px rgba(0,0,0,.2)}
+#tbRichPostModal .tb-rich-tool,#tbRichPostModal .tb-rich-toolbar select{min-height:38px;padding:0 11px;border-color:#405875;border-radius:9px;background:#1a2d44;color:#e5effb;font-size:12px}
+#tbRichPostModal .tb-rich-tool:hover{border-color:#72a8d1;background:#25415f;color:#fff}
+#tbRichPostModal .tb-rich-editor{min-height:560px;padding:25px;border-color:#344964;border-radius:15px;background:#0a1729;color:#e4edf8;font-size:16px;line-height:1.85}
+#tbRichPostModal .tb-rich-editor:focus{border-color:#60a5fa;box-shadow:0 0 0 3px rgba(96,165,250,.1)}
+#tbRichPostModal .tb-rich-editor h2{font-size:32px}
+#tbRichPostModal .tb-rich-editor h3{font-size:25px}
+#tbRichPostModal .tb-rich-note{margin-top:12px;color:#9aadc5;font-size:11px;line-height:1.6}
+#tbRichPostModal .tb-rich-side h4{margin:0 0 12px;color:#e9f1fb;font-size:14px}
+#tbRichPostModal .tb-rich-cover{border-color:#405875;border-radius:13px;background:#091629;color:#a0b3ca;font-size:12px}
+#tbRichPostModal .tb-rich-side-btn{min-height:43px;border-color:#405875;border-radius:10px;background:#1a2d44;color:#e5effb;font-size:12px}
+#tbRichPostModal .tb-rich-side-btn:hover:not(:disabled){border-color:#6e91b4;background:#223b58}
+#tbRichPostModal .tb-rich-side-btn.primary{border-color:transparent;background:linear-gradient(135deg,#347fa1,#3675ba);box-shadow:0 8px 20px rgba(36,111,167,.18)}
+#tbRichPostModal .tb-rich-image-tools{gap:12px;border-color:#2d435e}
+#tbRichPostModal .tb-rich-image-size output{font-size:12px}
+#tbRichPostModal .tb-rich-preset button{min-height:35px;border-color:#3b536f;background:#172a42;color:#d4e2f1;font-size:11px}
+#tbRichPostModal .tb-rich-save{grid-template-columns:minmax(0,1fr);gap:9px;margin-top:14px}
+#tbRichPostModal .tb-rich-status{font-size:12px;line-height:1.55}
+#tbRichPostModal :is(input,select,button,[contenteditable="true"]):focus-visible{outline:2px solid #7dd3fc;outline-offset:3px}
+@media(max-width:820px){
+ #tbRichPostModal{padding:6px}
+ #tbRichPostModal .tb-rich-dialog{width:100%;height:calc(100dvh - 12px);max-height:calc(100dvh - 12px);border-radius:15px}
+ #tbRichPostModal .tb-rich-body{grid-template-columns:minmax(0,1fr);overflow:auto}
+ #tbRichPostModal .tb-rich-main,#tbRichPostModal .tb-rich-side{overflow:visible;padding:16px}
+ #tbRichPostModal .tb-rich-side{border-top:1px solid #2a3e58;border-left:0}
+ #tbRichPostModal .tb-rich-fields{grid-template-columns:minmax(0,1fr)}
+ #tbRichPostModal .tb-rich-toolbar{top:0}
+ #tbRichPostModal .tb-rich-editor{min-height:440px;padding:18px}
+ #tbRichPostModal .tb-rich-save{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #tbRichPostModal .tb-rich-side-btn{font-size:11px;padding:0 7px}
+}
+@media(max-width:520px){
+ #tbRichPostModal .tb-rich-head{padding:14px}
+ #tbRichPostModal .tb-rich-head h3{font-size:18px}
+ #tbRichPostModal .tb-rich-main,#tbRichPostModal .tb-rich-side{padding:13px}
+ #tbRichPostModal .tb-rich-toolbar{gap:5px;padding:9px}
+ #tbRichPostModal .tb-rich-tool,#tbRichPostModal .tb-rich-toolbar select{min-height:35px;padding:0 8px;font-size:11px}
+ #tbRichPostModal .tb-rich-editor{min-height:380px;padding:14px;font-size:15px}
+ #tbRichPostModal .tb-rich-editor h2{font-size:27px}
+ #tbRichPostModal .tb-rich-editor h3{font-size:22px}
+ #tbRichPostModal .tb-rich-save{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){#tbRichPostModal *{scroll-behavior:auto!important;transition:none!important}}
+
 `;
     document.head.appendChild(style);
   }
