@@ -32,4 +32,4 @@ jobs:
       - name: Install isolated browser QA
         run: npm install --no-save --no-package-lock playwright
       - name: Verify Admin posts create, search, draft, edit and publish flows with mocked APIs
-        run: node tools/admin/adm04-06-browser-qa.mjs
+        run: node tools/admin/admin-posts-workspace-qa.mjs
