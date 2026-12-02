@@ -117,7 +117,7 @@ async function viewport(width){
   await page.waitForFunction(()=>document.querySelector("#tbPostCountTotal")?.textContent==="3",undefined,{timeout:9000});
   assert(writes.some(item=>item.method==="POST"&&item.payload.status==="draft"));
   await page.locator("#tbManualPostModal [data-close-post]").first().click();
-  await page.waitForSelector("#tbManualPostModal:not(.open)",{timeout:5000});
+  await page.waitForFunction(()=>!document.querySelector("#tbManualPostModal")?.classList.contains("open"),undefined,{timeout:5000});
 
   await page.locator('[data-delete-post="qa-new-2"]').click();
   await page.waitForFunction(()=>document.querySelector("#tbPostCountTotal")?.textContent==="2",undefined,{timeout:9000});
