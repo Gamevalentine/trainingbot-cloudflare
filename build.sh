@@ -472,10 +472,10 @@ for (const file of walk(root)) {
     '<link rel="canonical" href="' + escapeAttr(canonical) + '">');
   // Normalize browser-tab icons: remove both icon and shortcut-icon declarations
   // so no legacy favicon.svg can override the approved circular TrainingBot logo.
-  html = html.replace(/<link\\b(?=[^>]*\\brel=["'](?:icon|shortcut icon)["'])[^>]*>\\s*/gi, '');
-  html = html.replace(/<\\/head>/i,
-    '  <link rel="icon" href="/trainingbot-logo-v110.png?v=111" type="image/png">\\n' +
-    '  <link rel="shortcut icon" href="/trainingbot-logo-v110.png?v=111" type="image/png">\\n</head>');
+  html = html.replace(/<link\b(?=[^>]*\brel=["'](?:icon|shortcut icon)["'])[^>]*>\s*/gi, '');
+  html = html.replace(/<\/head>/i,
+    '  <link rel="icon" href="/trainingbot-logo-v110.png?v=111" type="image/png">\n' +
+    '  <link rel="shortcut icon" href="/trainingbot-logo-v110.png?v=111" type="image/png">\n</head>');
   html = upsertHead(html, /<link\b[^>]*rel=["']alternate["'][^>]*hreflang=["']vi-VN["'][^>]*>/i,
     '<link rel="alternate" hreflang="vi-VN" href="' + escapeAttr(canonical) + '">');
 
