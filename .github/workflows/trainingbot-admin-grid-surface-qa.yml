@@ -1,0 +1,29 @@
+name: TrainingBot Admin Grid Surface QA
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'build.sh'
+      - 'overrides/admin-grid-surface-v1.css'
+      - '.github/workflows/trainingbot-admin-grid-surface-qa.yml'
+permissions:
+  contents: read
+jobs:
+  admin-grid-surface:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify Admin-only stylesheet injection
+        run: |
+          bash -n build.sh
+          npm run build
+          test -s public/admin-grid-surface-v1.css
+          grep -q 'admin-grid-surface-v1.css?v=1' public/admin.html
+          ! grep -q 'admin-grid-surface-v1.css' public/index.html
+          ! grep -q 'admin-grid-surface-v1.css' public/news.html
+          grep -q 'body.tb-admin-v3 .main-content' public/admin-grid-surface-v1.css
