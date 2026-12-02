@@ -1,0 +1,36 @@
+name: TrainingBot Brand Favicon QA
+on:
+  push:
+    branches:
+      - fix/remove-admin-grid-restore-favicon-v1
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'build.sh'
+      - 'overrides/community.html'
+      - 'overrides/index.html'
+      - 'overrides/news.html'
+      - '.github/workflows/trainingbot-brand-favicon-qa.yml'
+permissions:
+  contents: read
+jobs:
+  brand-favicon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify the real TrainingBot logo is the only browser-tab icon
+        run: |
+          bash -n build.sh
+          bash -n postbuild.sh
+          npm run build
+          for page in public/index.html public/community.html public/news.html; do
+            grep -Fq '<link rel="icon" href="/trainingbot-logo-v110.png?v=111" type="image/png">' "$page"
+            grep -Fq '<link rel="shortcut icon" href="/trainingbot-logo-v110.png?v=111" type="image/png">' "$page"
+          done
+          ! grep -R -Fq 'admin-grid-surface-v1.css' public --include='*.html'
+          test ! -e public/admin-grid-surface-v1.css
