@@ -1,4 +1,4 @@
-// Build gate for public Telegram/Discord invitation dialog. No external calls.
+// Build gate for the Admin-managed Telegram/Discord invitation dialog.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -42,15 +42,15 @@ assert(!/localStorage|document\.cookie|XMLHttpRequest|innerHTML/.test(js),
   "Modal must not track visitors or create unsafe DOM");
 assert(js.includes('fetch("/api/v72/community-invite"'),
   "Modal must read the Admin-managed schedule from the same-origin public endpoint");
-assert(js.includes('https://t.me/TraininggBott'));
-assert(js.includes('https://discord.com/invite/5BVF9YeFCM'));
-assert(js.includes('aria-modal'));
-assert(js.includes('sessionStorage.setItem'));
+assert(js.includes("https://t.me/TraininggBott"));
+assert(js.includes("https://discord.com/invite/5BVF9YeFCM"));
+assert(js.includes("aria-modal"));
+assert(js.includes("sessionStorage.setItem"));
 assert(js.includes('event.key==="Escape"'));
 
-// Test actual browser-side JS in a minimal native DOM simulation.
-function boot(memory,now="2026-12-05T11:00:00.000Z"){
-  const callbacks={};
+const DEFAULT_SETTINGS={enabled:true,days:[0,6],start_time:"18:00",end_time:"23:59",timezone:"Asia/Ho_Chi_Minh"};
+async function boot(memory,now="2026-12-05T11:00:00.000Z",settings=DEFAULT_SETTINGS,fetchMode="ok"){
+  const callbacks={},fetchCalls=[];
   class Element{
     constructor(tag){
       this.tagName=tag;this.children=[];this.attributes={};this.listeners={};
@@ -76,33 +76,17 @@ function boot(memory,now="2026-12-05T11:00:00.000Z"){
   const FixedDate=class extends Date{
     constructor(...args){if(args.length)super(...args);else super(now);}
   };
-  vm.runInNewContext(js,{document,sessionStorage,Date:FixedDate},{timeout:1000});
-  return {body,document,callbacks,overlay:body.children[0],memory};
+  const fetch=async(url,options)=>{
+    fetchCalls.push({url,options});
+    if(fetchMode==="error")throw new Error("offline");
+    return {ok:true,json:async()=>({ok:true,settings})};
+  };
+  vm.runInNewContext(js,{document,sessionStorage,Date:FixedDate,fetch},{timeout:1000});
+  await new Promise(resolve=>setTimeout(resolve,0));
+  return {body,document,callbacks,overlay:body.children[0],memory,fetchCalls};
 }
-// Schedule regression: Vietnam local time, Saturday/Sunday from 18:00 only.
-for(const [label,instant] of [
-  ["Saturday before 18:00","2026-12-05T10:59:00.000Z"],
-  ["Sunday before 18:00","2026-12-06T10:59:00.000Z"],
-  ["Monday evening","2026-12-07T11:00:00.000Z"],
-  ["Friday evening","2026-12-04T13:00:00.000Z"]
-]){
-  const outside=boot(new Map(),instant);
-  assert.equal(outside.overlay,undefined,label+" must not create the popup");
-  assert(!outside.body.classList.contains("tb-community-invite-active"),
-    label+" must not lock page scrolling");
-}
-const daytimeMemory=new Map();
-const daytime=boot(daytimeMemory,"2026-12-05T10:00:00.000Z");
-assert.equal(daytime.overlay,undefined,"Saturday daytime must not show the popup");
-assert(!daytimeMemory.has("tb-community-invite-seen-v1"),
-  "An ineligible visit must not consume the session invitation");
-const night=boot(daytimeMemory,"2026-12-05T11:00:00.000Z");
-assert(night.overlay&&!night.overlay.hidden,
-  "The same session may see the popup once Saturday evening");
-const sundayLate=boot(new Map(),"2026-12-06T16:59:00.000Z");
-assert(sundayLate.overlay&&!sundayLate.overlay.hidden,
-  "Sunday 23:59 Vietnam time is eligible");
-// Schedule regression: default weekend evenings in Vietnam time.
+
+// Default schedule: Saturday/Sunday from 18:00 through 23:59 in Vietnam.
 for(const [label,instant] of [
   ["Saturday before 18:00","2026-12-05T10:59:00.000Z"],
   ["Sunday before 18:00","2026-12-06T10:59:00.000Z"],
@@ -125,6 +109,8 @@ assert(night.overlay&&!night.overlay.hidden,
 const sundayLate=await boot(new Map(),"2026-12-06T16:59:00.000Z");
 assert(sundayLate.overlay&&!sundayLate.overlay.hidden,
   "Sunday 23:59 Vietnam time is eligible");
+
+// Custom schedule saved from Admin: Monday 07:30–08:45.
 const customMonday={enabled:true,days:[1],start_time:"07:30",end_time:"08:45",timezone:"Asia/Ho_Chi_Minh"};
 const customBefore=await boot(new Map(),"2026-12-07T00:29:00.000Z",customMonday);
 assert.equal(customBefore.overlay,undefined,"Custom schedule must not show before its start time");
@@ -136,8 +122,10 @@ const unavailable=await boot(new Map(),"2026-12-05T11:00:00.000Z",DEFAULT_SETTIN
 assert.equal(unavailable.overlay,undefined,"A failed settings request must fail closed");
 assert.equal(customStart.fetchCalls[0].url,"/api/v72/community-invite");
 assert.equal(customStart.fetchCalls[0].options.cache,"no-store");
+
+const memory=new Map();
 const first=await boot(memory);
-assert(first.overlay&&!first.overlay.hidden,"New visitor sees modal on arrival");
+assert(first.overlay&&!first.overlay.hidden,"New visitor sees modal on eligible arrival");
 assert(first.body.classList.contains("tb-community-invite-active"),"Background scroll is locked");
 const card=first.overlay.children[0],x=card.children[0],buttons=card.children[5],later=card.children[6];
 const brand=card.children[1];
@@ -177,4 +165,4 @@ const joined=await boot(new Map());
 joined.overlay.children[0].children[5].children[0].listeners.click();
 assert(joined.overlay.hidden,"Telegram click dismisses modal while opening new tab");
 
-console.log("PASS: TrainingBot real logo, Telegram/Discord local marks, first-visit invitation, trusted links, dismissal, session dedupe, Admin isolation");
+console.log("PASS: Admin-managed schedule, Vietnam timezone, default and custom windows, disabled/error fail-closed, real logo, Telegram/Discord links, dismissal and session dedupe");
