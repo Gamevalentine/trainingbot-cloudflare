@@ -1,0 +1,42 @@
+name: TrainingBot Announcement Strip QA
+on:
+  push:
+    branches:
+      - feature/announcement-strip-highlight-v1
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'overrides/index.html'
+      - 'overrides/announcement_highlight_v1.css'
+      - '.github/workflows/trainingbot-announcement-strip-qa.yml'
+permissions:
+  contents: read
+jobs:
+  announcement-strip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify homepage announcement styling
+        run: |
+          bash -n build.sh
+          bash -n postbuild.sh
+          npm run build
+          node <<'NODE'
+          const fs=require("node:fs");
+          const assert=require("node:assert/strict");
+          const html=fs.readFileSync("public/index.html","utf8");
+          const css=fs.readFileSync("public/announcement_highlight_v1.css","utf8");
+          assert(html.includes('announcement_highlight_v1.css?v=1'),"Homepage is missing the announcement stylesheet");
+          assert(html.includes('class="announcement"'),"Homepage announcement strip is missing");
+          for(const selector of [".announcement{",".announcement-badge{",".announcement-text{",".announcement-inner>a{","@media(max-width:600px)","@media(max-width:380px)","prefers-reduced-motion"]){
+            assert(css.includes(selector),"Missing announcement styling rule: "+selector);
+          }
+          assert(css.includes("linear-gradient"),"Announcement strip must have its own gradient treatment");
+          assert(css.includes("focus-visible"),"Announcement CTA must have a visible keyboard focus state");
+          console.log("TrainingBot announcement strip QA: PASS");
+          NODE
