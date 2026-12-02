@@ -2,7 +2,7 @@ name: TrainingBot Admin Grid Surface QA
 on:
   push:
     branches:
-      - feature/admin-grid-background-v1
+      - fix/admin-grid-background-visible-v2
   pull_request:
     branches:
       - main
@@ -26,7 +26,7 @@ jobs:
           bash -n build.sh
           npm run build
           test -s public/admin-grid-surface-v1.css
-          grep -q 'admin-grid-surface-v1.css?v=1' public/admin.html
+          grep -q 'admin-grid-surface-v1.css?v=2' public/admin.html
           ! grep -q 'admin-grid-surface-v1.css' public/index.html
           ! grep -q 'admin-grid-surface-v1.css' public/news.html
-          grep -q 'body.tb-admin-v3 .main-content' public/admin-grid-surface-v1.css
+          grep -q 'body.tb-admin-v3 #adminApp .main-content' public/admin-grid-surface-v1.css

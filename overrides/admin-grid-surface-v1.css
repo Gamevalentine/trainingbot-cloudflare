@@ -1,22 +1,23 @@
 /* TrainingBot Admin grid surface — Admin V2 only.
    Loaded only by the reconstructed /admin.html document.
-   No public-page, card, form, modal, sidebar or data styling. */
-body.tb-admin-v3 .main-content{
+   Explicit !important keeps the texture above the later-loaded V3 background shorthand.
+   Cards, forms, modal, sidebar, public pages and application data remain untouched. */
+body.tb-admin-v3 #adminApp .main-content{
   background-color:#080e1a!important;
   background-image:
-    radial-gradient(ellipse at 8% 0%,rgba(128,76,255,.095),transparent 36%),
-    radial-gradient(ellipse at 92% 0%,rgba(45,112,255,.12),transparent 40%),
-    linear-gradient(rgba(139,166,208,.052) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(139,166,208,.052) 1px,transparent 1px);
-  background-size:100% 560px,100% 560px,48px 48px,48px 48px;
-  background-position:top left,top right,0 0,0 0;
-  background-repeat:no-repeat,no-repeat,repeat,repeat;
+    radial-gradient(ellipse at 8% 0%,rgba(128,76,255,.12),transparent 36%),
+    radial-gradient(ellipse at 92% 0%,rgba(45,112,255,.14),transparent 40%),
+    linear-gradient(rgba(139,166,208,.105) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(139,166,208,.105) 1px,transparent 1px)!important;
+  background-size:100% 560px,100% 560px,44px 44px,44px 44px!important;
+  background-position:top left,top right,0 0,0 0!important;
+  background-repeat:no-repeat,no-repeat,repeat,repeat!important;
 }
 @media(max-width:700px){
-  body.tb-admin-v3 .main-content{
-    background-size:100% 420px,100% 420px,44px 44px,44px 44px;
+  body.tb-admin-v3 #adminApp .main-content{
+    background-size:100% 420px,100% 420px,40px 40px,40px 40px!important;
   }
 }
 @media(prefers-reduced-motion:reduce){
-  body.tb-admin-v3 .main-content{background-attachment:scroll}
+  body.tb-admin-v3 #adminApp .main-content{background-attachment:scroll!important}
 }
