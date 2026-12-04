@@ -492,6 +492,10 @@ const quick='<nav class="hub-quick" aria-label="Truy cập nhanh">'+[
  ["#tbFeaturedVideos",icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>'),"Video nổi bật"],
  ["/contact",icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>'),"Liên hệ"]
 ].map(([href,svg,title])=>'<a href="'+href+'">'+svg+'<span>'+title+'</span></a>').join('')+'</nav>';
+// Include the existing static news detail pages, not Admin or legal pages.
+for(const name of fs.readdirSync("public")){
+ if(/^news-[a-z0-9-]+\.html$/.test(name)&&!pages.includes(name))pages.push(name);
+}
 for(const page of pages){
  const path="public/"+page;
  if(!fs.existsSync(path))continue;
@@ -501,9 +505,14 @@ for(const page of pages){
   if(/\bclass\s*=\s*["']/i.test(attrs))return '<body'+attrs.replace(/\bclass\s*=\s*(["'])(.*?)\1/i,(_,q,cls)=>'class='+q+cls+' tb-hub-demo'+q)+'>';
   return '<body'+attrs+' class="tb-hub-demo">';
  });
- html=html.replace(/<\/head>/i,'<link rel="stylesheet" href="/gaming-hub-preview-v1.css?v=8">\n</head>');
+ html=html.replace(/<\/head>/i,'<link rel="stylesheet" href="/gaming-hub-preview-v1.css?v=9">\n</head>');
  html=html.replace(/<meta\b[^>]*\bname=["']robots["'][^>]*>/gi,"");
  html=html.replace(/<\/head>/i,'<meta name="robots" content="noindex,nofollow">\n</head>');
+ if(/^news-/.test(page)&&!["news-versions.html","news-esports.html","news-community.html"].includes(page)){
+  if(!html.includes("tb-community-header-v205.css"))html=html.replace(/<\/head>/i,'<link rel="stylesheet" href="/tb-community-header-v205.css?v=205">\n</head>');
+  html=html.replace(/<body\b([^>]*)>/i,(_,attrs)=>'<body'+attrs.replace(/class="([^"]*)"/,(_,cls)=>'class="'+cls+(cls.includes("tb-community-header-unified")?'':' tb-community-header-unified')+'"')+'>');
+  html=html.replace(/(<article\b[^>]*class="[^"]*(?:tb-article-wrap|tb-flash-wrap|tb-user-wrap)[^"]*"[^>]*>)/i,'$1<nav class="hub-article-breadcrumb" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><a href="/news">Tin tức</a><span aria-hidden="true">/</span><span>Bài viết</span></nav>');
+ }
  if(page==="index.html"){
   html=html.replace(/<h1>TrainingBot: <span class="gradient-text">Tin PUBG Mobile, Beta và Wiki\.<\/span><\/h1>/,'<h1>Cập nhật PUBG.<br><span class="gradient-text">Chơi hiểu hơn.</span></h1>');
   html=html.replace(/<span class="tb203-hero-intro-desktop">[\s\S]*?<\/span>/,'<span class="tb203-hero-intro-desktop">Tin tức mới, tải bản Beta và tra cứu Wiki PUBG Mobile — tất cả ở một nơi.</span>');
@@ -547,7 +556,8 @@ for(const page of pages){
  if(["news-versions.html","news-esports.html","news-community.html"].includes(page)){
   assert(html.includes("tb-category-hero")&&html.includes("tb-category-content"),page+" topic layout");
  }
- assert(html.includes('tb-hub-demo')&&html.includes('/gaming-hub-preview-v1.css?v=8'),page+" preview injection");
+ html=html.replaceAll("footer_v135.js?v=207","footer_v135.js?v=209");
+ assert(html.includes('tb-hub-demo')&&html.includes('/gaming-hub-preview-v1.css?v=9'),page+" preview injection");
  fs.writeFileSync(path,html);
 }
 assert(!fs.readFileSync("public/admin.html","utf8").includes('gaming-hub-preview-v1.css'),"Admin must stay unchanged");
