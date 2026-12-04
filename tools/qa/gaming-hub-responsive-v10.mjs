@@ -51,6 +51,7 @@ try{
      if(path==="/"&&label==="Desktop"){
       const card=page.locator(".hub-quick a").first();
       await card.hover();
+      await page.waitForTimeout(250);
       const color=await card.evaluate(el=>getComputedStyle(el).borderTopColor);
       if(color!=="rgb(163, 109, 72)")issues.push({label,path,hoverBorder:color});
       await page.emulateMedia({reducedMotion:"reduce"});
