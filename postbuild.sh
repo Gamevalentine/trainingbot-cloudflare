@@ -501,7 +501,7 @@ for(const page of pages){
   if(/\bclass\s*=\s*["']/i.test(attrs))return '<body'+attrs.replace(/\bclass\s*=\s*(["'])(.*?)\1/i,(_,q,cls)=>'class='+q+cls+' tb-hub-demo'+q)+'>';
   return '<body'+attrs+' class="tb-hub-demo">';
  });
- html=html.replace(/<\/head>/i,'<link rel="stylesheet" href="/gaming-hub-preview-v1.css?v=3">\n</head>');
+ html=html.replace(/<\/head>/i,'<link rel="stylesheet" href="/gaming-hub-preview-v1.css?v=4">\n</head>');
  html=html.replace(/<meta\b[^>]*\bname=["']robots["'][^>]*>/gi,"");
  html=html.replace(/<\/head>/i,'<meta name="robots" content="noindex,nofollow">\n</head>');
  if(page==="index.html"){
@@ -542,7 +542,7 @@ for(const page of pages){
   assert(html.includes(anchor),"News portal structure");
   html=html.replace(anchor,'<nav class="hub-news-topics" aria-label="Chủ đề tin tức"><a href="/news">Tất cả</a><a href="/news-versions">Bản cập nhật</a><a href="/news-esports">Esports</a><a href="/news-community">Cộng đồng</a><a href="/news-pubg-mobile-light">PUBG Mobile Light</a><a href="#latest-title">Tin mới nhất ↓</a></nav>'+anchor);
  }
- assert(html.includes('tb-hub-demo')&&html.includes('/gaming-hub-preview-v1.css?v=3'),page+" preview injection");
+ assert(html.includes('tb-hub-demo')&&html.includes('/gaming-hub-preview-v1.css?v=4'),page+" preview injection");
  fs.writeFileSync(path,html);
 }
 assert(!fs.readFileSync("public/admin.html","utf8").includes('gaming-hub-preview-v1.css'),"Admin must stay unchanged");
