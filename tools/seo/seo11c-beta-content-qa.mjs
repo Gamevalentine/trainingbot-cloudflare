@@ -23,6 +23,7 @@ for(const page of ['ban-cap-nhat.html','updates.html']){
 const css=fs.readFileSync('public/seo11-beta-content.css','utf8');
 assert(css.includes('@media(max-width:680px)'),'responsive Beta editorial CSS missing');
 const home=fs.readFileSync('public/index.html','utf8');
-assert(home.includes('<h2>PUBG Mobile Beta</h2>'),'homepage Beta heading changed');
+assert(home.includes('href="/ban-cap-nhat#tb-beta-versions"'),'Homepage links to the dedicated Beta download section');
+assert(!home.includes('id="tbFlashMount"')&&!home.includes('id="tbLatestBeta"'),'V10 homepage must not duplicate Beta download cards');
 for(const path of ['public/admin.html','public/wiki.html'])assert(fs.existsSync(path),path+' missing');
 console.log('SEO-11.C PASS: static crawlable Beta 4.7 context, two verified article links, correction label, anchors, mobile CSS; Admin/Wiki untouched');

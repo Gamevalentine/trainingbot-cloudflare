@@ -22,7 +22,8 @@ for (const page of pages) {
 }
 const home=fs.readFileSync('public/index.html','utf8');
 assert(home.includes('href="/ban-cap-nhat"'),'Homepage navigation route preserved');
-assert(home.includes('<h2>PUBG Mobile Beta</h2>'),'Homepage Beta section preserved');
+assert(home.includes('href="/ban-cap-nhat#tb-beta-versions"'),'Homepage links to the dedicated Beta download section');
+assert(!home.includes('id="tbFlashMount"')&&!home.includes('id="tbLatestBeta"'),'V10 homepage must not duplicate Beta download cards');
 const robots=fs.readFileSync('public/robots.txt','utf8');
 for(const f of ['/sitemap.xml','/sitemap-posts.xml'])assert(robots.includes(origin+f),'Robots sitemap reference missing '+f);
 console.log('SEO-11 Beta metadata QA PASS: title, description, canonicals, homepage, sitemap references');
