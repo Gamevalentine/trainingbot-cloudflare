@@ -561,3 +561,6 @@ assert(!fs.readFileSync("public/admin.html","utf8").includes('gaming-hub-preview
 console.log("GAMING HUB: public V10 theme; Admin and SEO preserved");
 NODE
 fi
+
+# SEO topic targeting; metadata and existing public content only.
+node tools/seo/seo-topic-targets.mjs

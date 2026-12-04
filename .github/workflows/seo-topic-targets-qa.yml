@@ -1,0 +1,23 @@
+name: SEO topic targeting QA
+on:
+  push:
+    branches: [release/seo-topics-20261204]
+permissions:
+  contents: read
+jobs:
+  seo-topics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --check tools/seo/seo-topic-targets.mjs && npm run build
+        env:
+          CF_PAGES_BRANCH: main
+      - run: |
+          node tools/seo/seo-topic-targets-qa.mjs
+          node tools/seo/seo11-beta-metadata-qa.mjs
+          node tools/seo/seo11c-beta-content-qa.mjs
+          node tools/seo/seo11d-wiki-overview-qa.mjs
+          node tools/seo/seo-recovery-qa.mjs
+          node tools/seo/seo-v10-resilience-qa.mjs
+          node tools/seo/lic062-default-share-qa.mjs
