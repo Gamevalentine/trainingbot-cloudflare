@@ -66,14 +66,13 @@
   resume();
  }
  function setSlides(items){
-  const previous=slides[active]?.detail;
   slides=items.filter(Boolean);
   if(!slides.length){frame.replaceChildren(el("div","tb203-loading","Không có nội dung nổi bật."));dots.replaceChildren();prev.disabled=next.disabled=true;stop();return;}
-  const index=slides.findIndex(x=>x.detail===previous);
-  show(index>=0?index:0);
+  // A freshly loaded carousel always starts from its first available item.
+  show(0);
  }
  const flash=latestFlash();
- if(flash)setSlides([flash]);
+ // Wait for the initial ordered list; do not select Flash as a provisional slide.
  Promise.allSettled([latestBeta(),news()]).then(([beta,posts])=>{
   const b=beta.status==="fulfilled"?beta.value:null;
   const articles=posts.status==="fulfilled"?posts.value:[];
