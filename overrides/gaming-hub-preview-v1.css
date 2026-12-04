@@ -195,9 +195,27 @@ body.tb-hub-demo .announcement,body.tb-hub-demo .notice{display:none!important}
 .tb-hub-demo .tb202-wiki-grid a span{grid-row:span 2;align-self:center}
 .tb-hub-demo .tb202-wiki-grid a small{grid-column:2}
 /* News: editorial feature above a horizontal two-story strip, then a readable news feed. */
-.tb-hub-demo .hub-news-topics{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px;padding:10px 0;border-block:1px solid var(--hub-line)}
-.tb-hub-demo .hub-news-topics a{padding:7px 12px;color:#c7c9cf;border-radius:6px;font-size:13px;font-weight:650}
-.tb-hub-demo .hub-news-topics a:first-child{background:#302319;color:#ffb27b}
+.tb-hub-demo .hub-news-topics{
+ display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 22px;padding:8px 10px;
+ background:#202631;border:1px solid #505b6b;border-radius:10px;
+ box-shadow:0 3px 12px rgba(0,0,0,.18);
+}
+.tb-hub-demo .hub-news-topics a{
+ display:inline-flex;align-items:center;justify-content:center;min-height:34px;
+ box-sizing:border-box;padding:7px 15px;background:#2c3440;border:1px solid #46515e;
+ color:#f1f3f6;border-radius:6px;font-size:13px;font-weight:750;
+ line-height:1.25;text-decoration:none;white-space:nowrap;
+}
+.tb-hub-demo .hub-news-topics a:hover{background:#384454;border-color:#818d9d;color:#fff}
+.tb-hub-demo .hub-news-topics a[aria-current=page]{background:#ff8a42;border-color:#ff9d62;color:#17110c}
+.tb-hub-demo .hub-news-topics a[aria-current=page]:hover{background:#ffa266;color:#17110c}
+.tb-hub-demo .hub-news-topics .hub-news-jump{margin-left:auto;background:#181e27;color:#ffb27b;border-color:#505b6b}
+.tb-hub-demo .hub-news-topics a:focus-visible{outline:2px solid #ffb27b;outline-offset:2px}
+@media(max-width:600px){
+ .tb-hub-demo .hub-news-topics{padding:8px;gap:6px}
+ .tb-hub-demo .hub-news-topics a{min-height:34px;padding:6px 10px;font-size:12px}
+ .tb-hub-demo .hub-news-topics .hub-news-jump{margin-left:0}
+}
 .tb-hub-demo .tb-news-portal .tb-portal-grid{grid-template-columns:minmax(0,1fr) 300px;gap:24px}
 .tb-hub-demo .tb-news-portal .tb-main-column>.tb-hero-grid{grid-template-columns:1fr;gap:12px}
 .tb-hub-demo .tb-news-portal .tb-hero-grid>.tb-hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:stretch}
