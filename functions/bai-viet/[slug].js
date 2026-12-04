@@ -115,6 +115,7 @@ function absoluteUrl(value,fallback=""){
   }catch{return fallback;}
 }
 function isoDate(value){
+  if(!value)return "";
   const d=new Date(value);
   return Number.isNaN(d.getTime())?"":d.toISOString();
 }
@@ -305,7 +306,7 @@ function page(post,related=[]){
   // Social previews need a raster PNG: SVG alone is not consistently supported.
   const shareArt=safeCover.startsWith("/editorial-original-")&&safeCover.endsWith(".svg")
    ? safeCover.slice(0,-4)+".png" : safeCover;
-  const shareImage=absoluteUrl(shareArt,`${ORIGIN}/news-pubg-mobile-4-6-cover.webp`);
+  const shareImage=absoluteUrl(shareArt,`${ORIGIN}/editorial-original-trainingbot-share.png`);
   const published=isoDate(post.published_at);
   const modified=isoDate(post.updated_at)||published;
   const cover=safeCover?`<img class="tb-cover" src="${esc(safeCover)}" alt="${esc(post.title)}">`:"";
@@ -314,6 +315,7 @@ function page(post,related=[]){
     "@graph":[
       {"@type":"Organization","@id":ORIGIN+"/#organization","name":"TrainingBot","url":ORIGIN+"/","logo":{"@type":"ImageObject","url":ORIGIN+"/favicon.svg"}},
       {"@type":"WebSite","@id":ORIGIN+"/#website","url":ORIGIN+"/","name":"TrainingBot","publisher":{"@id":ORIGIN+"/#organization"},"inLanguage":"vi-VN"},
+      {"@type":"BreadcrumbList","@id":canonical+"#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Trang chủ","item":ORIGIN+"/"},{"@type":"ListItem","position":2,"name":"Tin tức","item":ORIGIN+"/news"}]},
       {"@type":"NewsArticle","@id":canonical+"#article","mainEntityOfPage":canonical,"headline":post.title,"description":excerpt,"image":[shareImage],"datePublished":published||undefined,"dateModified":modified||undefined,"author":{"@id":ORIGIN+"/#organization"},"publisher":{"@id":ORIGIN+"/#organization"},"inLanguage":"vi-VN"}
     ]
   };
@@ -370,7 +372,13 @@ export async function onRequestGet({env,params}){
   if(!env.DB)return new Response("Dữ liệu bài viết chưa sẵn sàng.",{status:503});
   const slug=String(params.slug||"").toLowerCase();
   if(!/^[a-z0-9-]{1,110}$/.test(slug))return new Response("Không tìm thấy bài viết.",{status:404});
-  const post=await env.DB.prepare("SELECT slug,title,summary,content,rich_content,category,cover_url,published_at,updated_at FROM tb_manual_posts_v1 WHERE slug=? AND status='published' LIMIT 1").bind(slug).first();
+  let post;
+  try{
+    post=await env.DB.prepare("SELECT slug,title,summary,content,rich_content,category,cover_url,published_at,updated_at FROM tb_manual_posts_v1 WHERE slug=? AND status='published' LIMIT 1").bind(slug).first();
+  }catch(error){
+    console.error("Published article temporarily unavailable");
+    return new Response("Dữ liệu bài viết chưa sẵn sàng.",{status:503,headers:{"cache-control":"no-store","retry-after":"300"}});
+  }
   if(!post)return new Response("Không tìm thấy bài viết.",{status:404});
   let related=[];
   try{

@@ -1,0 +1,17 @@
+name: SEO V10 targeted QA
+on:
+  push:
+    branches: [release/seo-v10-20261204]
+permissions:
+  contents: read
+jobs:
+  seo-v10:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/seo/seo-v10-resilience-qa.mjs
+      - run: npm run build
+        env:
+          CF_PAGES_BRANCH: main
+      - run: node tools/seo/seo-organic-qa.mjs && node tools/seo/seo-recovery-qa.mjs

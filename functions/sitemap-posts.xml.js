@@ -12,6 +12,7 @@ const escXml=value=>String(value??"")
   .replace(/'/g,"&apos;");
 
 function isoDay(value){
+  if(!value)return "";
   const d=new Date(value);
   return Number.isNaN(d.getTime())?"":d.toISOString().slice(0,10);
 }
@@ -22,20 +23,22 @@ const VERIFIED_20261029_SLUGS=new Set(["battlegrounds-mo-rong-erangel-subzero-tr
 
 export async function onRequestGet({env}){
   const origin="https://trainingbot.io.vn";
-  let rows=[];
-  if(env.DB){
-    try{
-      const result=await env.DB.prepare(
-        "SELECT slug,updated_at,published_at FROM tb_manual_posts_v1 WHERE status='published' ORDER BY published_at DESC LIMIT 5000"
-      ).all();
-      rows=result.results||[];
-    }catch(error){
-      console.error("dynamic sitemap",error);
-    }
+  const unavailable=()=>new Response("Sitemap temporarily unavailable.",{status:503,headers:{"content-type":"text/plain; charset=UTF-8","cache-control":"no-store","retry-after":"300","x-content-type-options":"nosniff"}});
+  if(!env.DB)return unavailable();
+  let rows;
+  try{
+    const result=await env.DB.prepare(
+      "SELECT slug,updated_at,published_at FROM tb_manual_posts_v1 WHERE status='published' ORDER BY published_at DESC LIMIT 5000"
+    ).all();
+    if(!Array.isArray(result?.results))return unavailable();
+    rows=result.results;
+  }catch(error){
+    console.error("dynamic sitemap unavailable");
+    return unavailable();
   }
-
+  const seen=new Set();
   const urls=rows
-    .filter(row=>/^[a-z0-9-]{1,110}$/.test(String(row.slug||"")))
+    .filter(row=>{const slug=String(row.slug||"");if(!/^[a-z0-9-]{1,110}$/.test(slug)||seen.has(slug))return false;seen.add(slug);return true;})
     .map(row=>{
       const loc=origin+"/bai-viet/"+encodeURIComponent(row.slug);
       const rawLastmod=isoDay(row.updated_at||row.published_at);
