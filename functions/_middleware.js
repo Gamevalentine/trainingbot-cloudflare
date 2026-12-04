@@ -91,7 +91,7 @@ async function previewPublicReadOnly({request},url){
     const mirrored=new Response(response.body,{status:200,headers});
     if(isArticle&&headers.get("content-type").includes("text/html")){
       return new HTMLRewriter()
-        .on("head",{element(el){el.append('<link rel="stylesheet" href="/tb-community-header-v205.css?v=205"><link rel="stylesheet" href="/gaming-hub-preview-v1.css?v=9">',{html:true});}})
+        .on("head",{element(el){el.append('<link rel="stylesheet" href="/tb-community-header-v205.css?v=205"><link rel="stylesheet" href="/gaming-hub-preview-v1.css?v=10">',{html:true});}})
         .on("body",{element(el){const classes=el.getAttribute("class")||"";el.setAttribute("class",[...new Set((classes+" tb-hub-demo tb-community-header-unified").trim().split(/\s+/))].join(" "));}})
         .on('script[src*="footer_v135.js"]',{element(el){el.setAttribute("src","/footer_v135.js?v=209");}})
         .on("article.tb-user-wrap",{element(el){el.prepend('<nav class="hub-article-breadcrumb" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><a href="/news">Tin tức</a><span aria-hidden="true">/</span><span>Bài viết</span></nav>',{html:true});}})
