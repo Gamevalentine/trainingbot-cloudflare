@@ -797,3 +797,6 @@ body.tb-hub-demo :is(.tb202-actions a,.tb202-actions button,.tb203-actions a,.hu
 @media(prefers-reduced-motion:reduce){
  body.tb-hub-demo :is(.hub-quick a,.tb202-wiki-grid a,.tb-news-portal .tb-hero,.tb-news-portal .tb-side-story,.tb-news-portal .tb-latest-card,.tb-category-article,.wiki-card,.tb-community-card,.beta-build-card,.tb-flash-card,.tb202-actions a,.tb202-actions button,.tb203-actions a,.hub-news-topics a,.hub-beta-nav a,.beta-build-btn,.tb-flash-download,.tb-home-video-card,.article-card){transition:none!important;animation:none!important}
 }
+
+/* Preserve the branded heading without enlarging the approved hero title. */
+.tb-hub-demo .tb203-hero-copy .hub-brand-heading{display:block;font-size:.42em;line-height:1.25;letter-spacing:0;margin-bottom:5px;color:var(--hub-muted)}
