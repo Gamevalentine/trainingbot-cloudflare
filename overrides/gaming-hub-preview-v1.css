@@ -457,3 +457,47 @@ body.tb-hub-demo .announcement,body.tb-hub-demo .notice{display:none!important}
  .tb-hub-demo .hub-beta-layout .beta-build-card[data-hub-latest=true] .beta-build-version-row:after{font-size:9px}
  .tb-hub-demo .hub-beta-layout .tb-flash-content h2{font-size:10px!important}
 }
+
+
+/* V4: give the primary Beta download panel more visual weight; leave Flash unchanged. */
+.tb-hub-demo .hub-beta-regular{padding:22px}
+.tb-hub-demo .hub-beta-regular .hub-beta-panel-head{margin-bottom:18px}
+.tb-hub-demo .hub-beta-regular .hub-beta-panel-head h3{font-size:1.4rem}
+.tb-hub-demo .hub-beta-regular .hub-beta-panel-head p{font-size:13px;line-height:1.5}
+.tb-hub-demo .hub-beta-regular .beta-versions{padding:0 15px;margin-bottom:13px}
+.tb-hub-demo .hub-beta-regular .beta-versions summary{padding:13px 0;font-size:14px}
+.tb-hub-demo .hub-beta-regular .beta-version-list{gap:8px;padding-bottom:13px}
+.tb-hub-demo .hub-beta-regular .beta-version-item{min-height:38px;padding:7px 13px;font-size:13px}
+.tb-hub-demo .hub-beta-regular .beta-build-card{grid-template-columns:68px minmax(0,1fr);gap:15px;padding:14px;min-height:98px}
+.tb-hub-demo .hub-beta-regular .beta-build-art img{display:block;width:68px;height:68px;object-fit:contain;border-radius:9px}
+.tb-hub-demo .hub-beta-regular .beta-build-body{gap:7px 12px}
+.tb-hub-demo .hub-beta-regular .beta-build-title{font-size:12px}
+.tb-hub-demo .hub-beta-regular .beta-build-version{font-size:22px}
+.tb-hub-demo .hub-beta-regular .beta-build-arch{font-size:11px}
+.tb-hub-demo .hub-beta-regular .beta-build-actions{min-width:136px;gap:6px}
+.tb-hub-demo .hub-beta-regular .beta-build-btn{min-height:40px;height:auto;padding:7px 14px;font-size:13px}
+.tb-hub-demo .hub-beta-regular .beta-download-count{font-size:12px}
+.tb-hub-demo .hub-beta-regular .beta-build-card[data-hub-latest=true] .beta-build-version-row:after{font-size:11px;padding:4px 6px}
+@media(min-width:1051px){
+ .tb-hub-demo .hub-beta-layout{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+}
+@media(max-width:600px){
+ .tb-hub-demo .hub-beta-regular{padding:14px}
+ .tb-hub-demo .hub-beta-regular .hub-beta-panel-head h3{font-size:1.2rem}
+ .tb-hub-demo .hub-beta-regular .beta-version-item{min-height:34px;padding:6px 9px;font-size:12px}
+ .tb-hub-demo .hub-beta-regular .beta-build-card{grid-template-columns:48px minmax(0,1fr);gap:9px;padding:10px;min-height:80px}
+ .tb-hub-demo .hub-beta-regular .beta-build-art img{width:48px;height:48px}
+ .tb-hub-demo .hub-beta-regular .beta-build-title{font-size:10px}
+ .tb-hub-demo .hub-beta-regular .beta-build-version{font-size:17px}
+ .tb-hub-demo .hub-beta-regular .beta-build-actions{min-width:84px}
+ .tb-hub-demo .hub-beta-regular .beta-build-btn{min-height:36px;padding:6px 8px;font-size:11px}
+ .tb-hub-demo .hub-beta-regular .beta-download-count{font-size:10px}
+ .tb-hub-demo .hub-beta-regular .beta-build-card[data-hub-latest=true] .beta-build-version-row:after{font-size:9px}
+}
+@media(max-width:380px){
+ .tb-hub-demo .hub-beta-regular .beta-build-card{grid-template-columns:42px minmax(0,1fr)}
+ .tb-hub-demo .hub-beta-regular .beta-build-art img{width:42px;height:42px}
+ .tb-hub-demo .hub-beta-regular .beta-build-body{grid-template-columns:minmax(0,1fr);gap:5px}
+ .tb-hub-demo .hub-beta-regular .beta-build-actions{grid-column:1;grid-row:auto;min-width:0;align-items:flex-start}
+ .tb-hub-demo .hub-beta-regular .beta-build-btn{width:100%}
+}
