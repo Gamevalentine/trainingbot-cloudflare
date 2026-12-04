@@ -20,4 +20,5 @@ jobs:
           node tools/seo/seo11d-wiki-overview-qa.mjs
           node tools/seo/seo-recovery-qa.mjs
           node tools/seo/seo-v10-resilience-qa.mjs
+          node tools/seo/lic061-classify-shared-image.mjs
           node tools/seo/lic062-default-share-qa.mjs
