@@ -37,6 +37,7 @@ const PUBLIC_READ_PATHS = new Set([
   "/api/beta-download-counts",
   "/api/flash-download-counts",
   "/api/home-videos",
+  "/api/home-video-preview",
   "/api/posts",
   "/api/team-finder"
 ]);
@@ -54,6 +55,13 @@ async function previewPublicReadOnly({request},url){
   if(!isApi && !isArticle && !isImage)return null;
 
   const target=new URL(path, "https://trainingbot.io.vn");
+  // Public TikTok metadata only; never forward credentials or arbitrary URLs.
+  if(path==="/api/home-video-preview"){
+    const user=url.searchParams.get("user")||"",kind=url.searchParams.get("kind")||"",id=url.searchParams.get("id")||"";
+    if(!/^[\w.]{2,32}$/.test(user)||! /^(video|photo)$/.test(kind)||! /^\d{10,25}$/.test(id))
+      return new Response(JSON.stringify({ok:false,message:"Link TikTok không hợp lệ."}),{status:400,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+    for(const [key,value] of Object.entries({user,kind,id}))target.searchParams.set(key,value);
+  }
   if(path==="/api/team-finder"){
     for(const key of ["server","rank","mode","play_time","language","needed","mic","q","sort"]){
       const value=url.searchParams.get(key);
