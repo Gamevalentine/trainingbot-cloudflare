@@ -505,7 +505,7 @@ for(const page of pages){
   if(/\bclass\s*=\s*["']/i.test(attrs))return '<body'+attrs.replace(/\bclass\s*=\s*(["'])(.*?)\1/i,(_,q,cls)=>'class='+q+cls+' tb-hub-demo'+q)+'>';
   return '<body'+attrs+' class="tb-hub-demo">';
  });
- html=html.replace(/<\/head>/i,'<link rel="stylesheet" href="/gaming-hub-preview-v1.css?v=9">\n</head>');
+ html=html.replace(/<\/head>/i,'<link rel="stylesheet" href="/gaming-hub-preview-v1.css?v=10">\n</head>');
  html=html.replace(/<meta\b[^>]*\bname=["']robots["'][^>]*>/gi,"");
  html=html.replace(/<\/head>/i,'<meta name="robots" content="noindex,nofollow">\n</head>');
  if(/^news-/.test(page)&&!["news-versions.html","news-esports.html","news-community.html"].includes(page)){
@@ -557,7 +557,7 @@ for(const page of pages){
   assert(html.includes("tb-category-hero")&&html.includes("tb-category-content"),page+" topic layout");
  }
  html=html.replaceAll("footer_v135.js?v=207","footer_v135.js?v=209");
- assert(html.includes('tb-hub-demo')&&html.includes('/gaming-hub-preview-v1.css?v=9'),page+" preview injection");
+ assert(html.includes('tb-hub-demo')&&html.includes('/gaming-hub-preview-v1.css?v=10'),page+" preview injection");
  fs.writeFileSync(path,html);
 }
 assert(!fs.readFileSync("public/admin.html","utf8").includes('gaming-hub-preview-v1.css'),"Admin must stay unchanged");
