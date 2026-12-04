@@ -10,7 +10,8 @@
 const PUBLIC_ORIGINS=new Set([
   'https://trainingbot.io.vn',
   'https://trainingbot-cloudflare.pages.dev',
-  'https://www.trainingbot.io.vn'
+  'https://www.trainingbot.io.vn',
+  'https://demo-gaming-hub-redesign-202.trainingbot-cloudflare.pages.dev'
 ]);
 const PREVIEW_ORIGIN='https://preview-ai-identity-bridge.trainingbot-cloudflare.pages.dev';
 const VALID_ROUTES=new Set(['status','session','chat']);
