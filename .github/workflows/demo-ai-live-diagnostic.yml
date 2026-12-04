@@ -1,0 +1,31 @@
+name: Demo AI live diagnostic
+on:
+  push:
+    branches: [demo/gaming-hub-redesign-20261204]
+    paths: ['.github/workflows/demo-ai-live-diagnostic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Test one anonymous question per public origin without logging cookies
+        shell: bash
+        run: |
+          for base in https://demo-gaming-hub-redesign-202.trainingbot-cloudflare.pages.dev https://trainingbot.io.vn; do
+            echo "Origin: $base"
+            jar=$(mktemp)
+            for route in session chat; do
+              body='{}'
+              if [[ "$route" == chat ]]; then body='{"surface":"visitor","message":"M416 dùng đạn gì?"}'; fi
+              result=$(curl -sS --max-time 45 -b "$jar" -c "$jar" -H "Origin: $base" -H 'Sec-Fetch-Site: same-origin' -H 'Content-Type: application/json' -H 'Accept: application/json' --data "$body" -w '\n%{http_code}' "$base/api/ai-preview/$route")
+              code=$(tail -n1 <<< "$result")
+              payload=$(sed '$d' <<< "$result")
+              echo "$route HTTP $code"
+              jq -c '{error: .error.code, ready: .ready, replyPresent: ((.reply // "") | length > 0)}' <<< "$payload" || echo "Non-JSON response"
+              if [[ "$code" != 200 ]]; then break; fi
+            done
+            rm -f "$jar"
+          done
