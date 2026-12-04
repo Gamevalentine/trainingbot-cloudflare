@@ -477,3 +477,45 @@ grep -Fq 'https://discord.com/invite/5BVF9YeFCM' public/community.html
 grep -Fq 'https://discord.com/invite/5BVF9YeFCM' public/contact.html
 grep -Fq 'community-invite-v1.js?v=5' public/index.html
 grep -Fq 'footer_v135.js?v=207' public/index.html
+
+
+# Isolated design concept. Never inject this theme into main/Production.
+if [[ "${CF_PAGES_BRANCH:-}" == "demo/gaming-hub-redesign-20261204" ]]; then
+  node <<'NODE'
+const fs=require("node:fs");
+const assert=require("node:assert/strict");
+const pages=["index.html","news.html","updates.html","ban-cap-nhat.html","wiki.html","community.html","contact.html"];
+const icon=(path)=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
+const quick='<nav class="hub-quick" aria-label="Truy cập nhanh">'+[
+ ["/news",icon('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),"Tin tức"],
+ ["/community",icon('<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v2"/>'),"Cộng đồng"],
+ ["#tbFeaturedVideos",icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>'),"Video nổi bật"],
+ ["/contact",icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>'),"Liên hệ"]
+].map(([href,svg,title])=>'<a href="'+href+'">'+svg+'<span>'+title+'</span></a>').join('')+'</nav>';
+for(const page of pages){
+ const path="public/"+page;
+ if(!fs.existsSync(path))continue;
+ let html=fs.readFileSync(path,"utf8");
+ assert(/<body\b/i.test(html)&&/<\/head>/i.test(html),page+" body/head");
+ html=html.replace(/<body\b([^>]*)>/i,(_,attrs)=>{
+  if(/\bclass\s*=\s*["']/i.test(attrs))return '<body'+attrs.replace(/\bclass\s*=\s*(["'])(.*?)\1/i,(_,q,cls)=>'class='+q+cls+' tb-hub-demo'+q)+'>';
+  return '<body'+attrs+' class="tb-hub-demo">';
+ });
+ html=html.replace(/<\/head>/i,'<link rel="stylesheet" href="/gaming-hub-preview-v1.css?v=1">\n</head>');
+ html=html.replace(/<meta\b[^>]*\bname=["']robots["'][^>]*>/gi,"");
+ html=html.replace(/<\/head>/i,'<meta name="robots" content="noindex,nofollow">\n</head>');
+ if(page==="index.html"){
+  html=html.replace(/<h1>TrainingBot: <span class="gradient-text">Tin PUBG Mobile, Beta và Wiki\.<\/span><\/h1>/,'<h1>Cập nhật PUBG.<br><span class="gradient-text">Chơi hiểu hơn.</span></h1>');
+  html=html.replace(/<span class="tb203-hero-intro-desktop">[\s\S]*?<\/span>/,'<span class="tb203-hero-intro-desktop">Tin tức mới, tải bản Beta và tra cứu Wiki PUBG Mobile — tất cả ở một nơi.</span>');
+  html=html.replace(/(<button id="tbHomeSearch" type="button">Tìm kiếm<\/button><\/div>)(<\/div><aside class="tb203-spotlight")/,'$1'+quick+'$2');
+  assert(html.includes('class="hub-quick"'),"homepage quick links");
+  assert(html.includes('Cập nhật PUBG.'),"homepage headline");
+  html=html.replace(/<\/body>/i,'<script defer src="/gaming-hub-preview-fallback-v1.js?v=1"></script>\n</body>');
+ }
+ assert(html.includes('tb-hub-demo')&&html.includes('/gaming-hub-preview-v1.css?v=1'),page+" preview injection");
+ fs.writeFileSync(path,html);
+}
+assert(!fs.readFileSync("public/admin.html","utf8").includes('gaming-hub-preview-v1.css'),"Admin must stay unchanged");
+console.log("GAMING HUB PREVIEW: isolated theme on public navigation pages; no production or Admin injection");
+NODE
+fi
