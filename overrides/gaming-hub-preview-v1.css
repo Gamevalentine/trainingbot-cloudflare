@@ -534,3 +534,65 @@ body.tb-hub-demo main.wrap{
   background-size:28px 28px!important;
  }
 }
+
+
+/* V6: public demo consistency and narrow-screen fixes. Grid experiment unchanged. */
+.tb-hub-demo .tb-category-hero{padding:32px 0 22px;background:transparent}
+.tb-hub-demo .tb-back-link{color:var(--hub-accent);margin-bottom:18px}
+.tb-hub-demo .tb-category-hero h1{font:800 clamp(1.9rem,4vw,3rem)/1.12 Inter,system-ui,sans-serif;letter-spacing:-.035em;margin:8px 0 12px}
+.tb-hub-demo .tb-category-hero p{font-size:.95rem;color:var(--hub-muted)}
+.tb-hub-demo .tb-category-content{padding:16px 0 56px;background:transparent}
+.tb-hub-demo .tb-category-content h2{font-size:1.5rem;line-height:1.25;margin:8px 0 18px}
+.tb-hub-demo .tb-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tb-hub-demo .tb-category-article{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);background:var(--hub-panel);border-color:var(--hub-line);border-radius:10px;align-items:start;overflow:hidden}
+.tb-hub-demo .tb-category-article>img{width:100%;height:auto;min-width:0;aspect-ratio:16/9;object-fit:contain;background:#101318;border:0}
+.tb-hub-demo .tb-category-article>span{min-width:0;min-height:0;padding:13px;gap:7px;overflow-wrap:anywhere}
+.tb-hub-demo .tb-category-article small{color:#ffad76;line-height:1.4;letter-spacing:.04em}
+.tb-hub-demo .tb-category-article strong{font:700 15px/1.4 Inter,system-ui,sans-serif;margin:0}
+.tb-hub-demo .tb-category-article em{color:var(--hub-muted);font-size:12px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.tb-hub-demo .tb-category-article b{padding-top:3px;color:#ffad76}
+.tb-hub-demo .tb-category-article:hover{transform:none;border-color:#805638}
+.tb-hub-demo .hub-wiki-extra a{display:block;padding:7px 0;overflow-wrap:anywhere}
+.tb-hub-demo .hub-wiki-extra a:hover{color:#ffad76}
+.tb-hub-demo .hub-wiki-workspace .searchbox,.tb-hub-demo .hub-wiki-workspace .toolbar-row,.tb-hub-demo .hub-wiki-workspace .tabs{min-width:0}
+.tb-hub-demo .hub-wiki-workspace .overview-card{min-width:0}
+.tb-hub-demo .hub-wiki-workspace .wiki-card{overflow-wrap:anywhere}
+.tb-hub-demo .hub-wiki-workspace .wiki-card .card-top{flex-wrap:wrap}
+.tb-hub-demo .tb202-contact-grid>.tb202-contact-panel{min-width:0}
+.tb-hub-demo #tbContactForm>label{min-width:0;max-width:100%}
+.tb-hub-demo #tbContactForm :is(input,select,textarea){min-width:0;max-width:100%}
+.tb-hub-demo #tbContactForm textarea{resize:vertical}
+.tb-hub-demo .tb202-contact-panel>a{overflow-wrap:anywhere}
+.tb-hub-demo :is(#catalog,#tbP1Compare,#tb-wiki-nguon-kiem-chung,#tb-beta-versions,#tbFlashMount,#tb-game-release-help,#pubg-mobile-47-beta,#latest-title){scroll-margin-top:86px}
+.tb-hub-demo .tb-community-card>*{min-width:0}
+.tb-hub-demo .tb-community-card h2,.tb-hub-demo .tb-community-card p{overflow-wrap:anywhere}
+.tb-hub-demo .tb-news-portal .tb-trend strong{overflow-wrap:anywhere}
+@media(max-width:920px){
+ .tb-hub-demo .tb-category-grid{grid-template-columns:1fr}
+ .tb-hub-demo .tb-news-topbar{grid-template-columns:minmax(0,1fr)}
+ .tb-hub-demo .tb-news-portal .tb-push-panel{min-width:0}
+}
+@media(max-width:600px){
+ .tb-hub-demo .tb-category-hero{padding:22px 0 14px}
+ .tb-hub-demo .tb-category-content{padding:12px 0 100px}
+ .tb-hub-demo .tb-category-article{grid-template-columns:minmax(0,36%) minmax(0,1fr)}
+ .tb-hub-demo .tb-category-article>span{padding:10px}
+ .tb-hub-demo .tb-category-article strong{font-size:13px}
+ .tb-hub-demo .tb-category-article em{display:none}
+ .tb-hub-demo .tb-news-portal .tb-push-panel{flex-wrap:wrap;gap:10px}
+ .tb-hub-demo .tb-news-portal .tb-push-copy{flex:1 1 170px}
+ .tb-hub-demo .tb-news-portal .tb-news-push-btn{min-width:0}
+ .tb-hub-demo .tb202-contact-grid>aside{order:2}
+ .tb-hub-demo .tb202-contact-grid>section{order:1}
+ .tb-hub-demo .tb202-main>.tb202-wiki .tb202-heading{flex-wrap:wrap}
+ .tb-hub-demo .tb203-dots{min-width:0;max-width:70%}
+ .tb-hub-demo .hub-beta-nav{gap:6px}
+ .tb-hub-demo .hub-beta-nav a{font-size:12px;padding:7px 9px}
+ .tb-hub-demo .hub-beta-layout .tb-flash-content{grid-template-columns:minmax(0,1fr) auto!important}
+}
+@media(max-width:380px){
+ .tb-hub-demo .hub-wiki-workspace #wikiGrid{grid-template-columns:1fr}
+ .tb-hub-demo .hub-beta-layout .tb-flash-content{grid-template-columns:minmax(0,1fr)!important}
+ .tb-hub-demo .hub-beta-layout .tb-flash-download,.tb-hub-demo .hub-beta-layout .tb-flash-download-count{grid-column:1;grid-row:auto}
+ .tb-hub-demo .tb202-wiki-grid{grid-template-columns:1fr}
+}
