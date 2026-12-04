@@ -501,3 +501,36 @@ body.tb-hub-demo .announcement,body.tb-hub-demo .notice{display:none!important}
  .tb-hub-demo .hub-beta-regular .beta-build-actions{grid-column:1;grid-row:auto;min-width:0;align-items:flex-start}
  .tb-hub-demo .hub-beta-regular .beta-build-btn{width:100%}
 }
+
+
+/* V5 GRID EXPERIMENT — decorative background only, easy to remove.
+ * No pseudo-element overlays, position changes or stacking-context changes. */
+body.tb-hub-demo{
+ background-color:var(--hub-bg)!important;
+ background-image:
+   linear-gradient(rgba(200,210,225,.045) 1px,transparent 1px),
+   linear-gradient(90deg,rgba(200,210,225,.045) 1px,transparent 1px)!important;
+ background-size:32px 32px!important;
+ background-position:center top!important;
+ background-repeat:repeat!important;
+}
+/* Reveal the page background between opaque content cards. */
+body.tb-hub-demo .tb202-main,
+body.tb-hub-demo .tb202-hero,
+body.tb-hub-demo .tb202-main>.tb202-section,
+body.tb-hub-demo .tb-news-portal,
+body.tb-hub-demo .tb-community-main,
+body.tb-hub-demo .tb202-contact,
+body.tb-hub-demo .wiki-hero,
+body.tb-hub-demo .wiki-main,
+body.tb-hub-demo main.wrap{
+ background:transparent!important;
+}
+@media(max-width:600px){
+ body.tb-hub-demo{
+  background-image:
+    linear-gradient(rgba(200,210,225,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(200,210,225,.035) 1px,transparent 1px)!important;
+  background-size:28px 28px!important;
+ }
+}
