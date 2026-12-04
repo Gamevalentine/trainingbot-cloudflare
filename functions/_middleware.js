@@ -126,6 +126,12 @@ async function handleRequest(context){
    * routes (including versioned admin/legacy fallbacks) are denied. Pages
    * Production/custom domain and the canonical pages.dev host are unaffected.
    */
+  // Only this named design preview may use the bounded anonymous AI bridge.
+  // It does not use Preview D1/R2 bindings or pass Admin credentials.
+  if(url.origin==="https://demo-gaming-hub-redesign-202.trainingbot-cloudflare.pages.dev"&&!url.search&&(
+    (url.pathname==="/api/ai-preview/status"&&request.method==="GET")||
+    (["/api/ai-preview/session","/api/ai-preview/chat"].includes(url.pathname)&&request.method==="POST")
+  ))return context.next();
   if(isTrainingBotPreview(url.hostname)){
     const apiPath=url.pathname.startsWith("/api/");
     if(!["GET","HEAD"].includes(request.method) ||
