@@ -1,0 +1,37 @@
+name: Gaming Hub release QA
+on:
+  push:
+    branches: [release/gaming-hub-v10-20261204]
+permissions:
+  contents: read
+jobs:
+  responsive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with production branch settings
+        env:
+          CF_PAGES_BRANCH: main
+        run: |
+          bash -n build.sh
+          bash -n postbuild.sh
+          npm run build
+      - name: Check public SEO and Admin isolation
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          for(const path of ['index','news','ban-cap-nhat','wiki','community','contact','news-pubg-mobile-4-6']){
+            const h=fs.readFileSync('public/'+path+'.html','utf8');
+            assert(h.includes('gaming-hub-preview-v1.css?v=11'),path);
+            assert(!/<meta[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(h),path+' must remain indexable');
+          }
+          assert(!fs.readFileSync('public/admin.html','utf8').includes('gaming-hub-preview-v1.css'));
+          NODE
+      - name: Install browser dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium webkit
+      - name: Test responsive production build
+        run: node tools/qa/gaming-hub-responsive-v10.mjs

@@ -30,7 +30,7 @@
       const url = new URL(video.url);
       if ((url.hostname === "tiktok.com" || url.hostname.endsWith(".tiktok.com")) && /\/(?:video|photo)\/\d{10,25}(?:\/|$)/.test(url.pathname)) return `${url.origin}${url.pathname}`;
     } catch {}
-    return `https://www.tiktok.com/@trainingbbot`;
+    return `https://www.tiktok.com/@training.bott`;
   }
 
   const genericTitle = title => !title || /^(?:TikTok(?:\s*-\s*Make Your Day)?|Make Your Day)$/i.test(title);
@@ -50,7 +50,7 @@
         });
         if (!response.ok) return;
         const data = await response.json();
-        if (data?.ok && data.thumbnail_url) video.thumbnail_url = data.thumbnail_url;
+        if (data?.ok && data.thumbnail_url && !video.thumbnail_url) video.thumbnail_url = data.thumbnail_url;
         if (data?.ok && genericTitle(video.title) && !genericTitle(data.title)) video.title = data.title;
       } catch {}
     }));
@@ -227,6 +227,21 @@
     };
     return container;
   }
+  // A missing or expired TikTok thumbnail must not pretend to be the actual post cover.
+  function shelfCover(video) {
+    const placeholder = document.createElement("span");
+    placeholder.className = "tb-home-video-cover-missing";
+    placeholder.textContent = "Chưa có ảnh bìa";
+    if (!video.thumbnail_url) return placeholder;
+    const image = document.createElement("img");
+    image.src = video.thumbnail_url;
+    image.alt = video.title || mediaName(video);
+    image.loading = "lazy";
+    image.referrerPolicy = "no-referrer";
+    image.addEventListener("error", () => image.replaceWith(placeholder), {once:true});
+    return image;
+  }
+
   function miniCard(video, index, select) {
     const card = document.createElement("article");
     card.className = "tb-home-video-card";
@@ -237,12 +252,7 @@
     const thumb = document.createElement("div");
     thumb.className = "tb-home-video-thumb";
 
-    const image = document.createElement("img");
-    image.src = video.thumbnail_url || (video.kind === "photo" ? "/trainingbot-logo-v110.png" : fallbackCover);
-    image.alt = video.title || mediaName(video);
-    image.loading = "lazy";
-    image.referrerPolicy = "no-referrer";
-    image.addEventListener("error", () => { image.src = video.kind === "photo" ? "/trainingbot-logo-v110.png" : fallbackCover; });
+    const image = shelfCover(video);
 
     const play = document.createElement("span");
     play.className = "tb-home-video-play";
@@ -270,7 +280,7 @@
   function render(items) {
     const videos = normalize(items);
     if (!videos.length) {
-      host.innerHTML = '<div class="tb-home-video-empty">Chưa có bài đăng TikTok. <a href="https://www.tiktok.com/@trainingbbot" target="_blank" rel="noopener noreferrer">Xem kênh TrainingBot</a></div>';
+      host.innerHTML = '<div class="tb-home-video-empty">Chưa có bài đăng TikTok. <a href="https://www.tiktok.com/@training.bott" target="_blank" rel="noopener noreferrer">Xem kênh TrainingBot</a></div>';
       return;
     }
 

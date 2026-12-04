@@ -287,7 +287,7 @@ NODE
 
 # Wiki V2 G — isolated Admin review workbench, gated to G Preview or local QA.
 # No release path: Production/Admin remain unchanged until separate approval.
-if [[ "${CF_PAGES_BRANCH:-}" == "main" || "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-wiki-v2-public-release-20261029" || "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-wiki-stage-g-20261029" || "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-wiki-stage-h-20261029" || "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-wiki-stage-i-20261029" || "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-seo-recovery-20261029" || "${TRAININGBOT_LOCAL_G_QA:-}" == "1" || "${TRAININGBOT_LOCAL_H_QA:-}" == "1" || "${TRAININGBOT_LOCAL_I_QA:-}" == "1" ]]; then
+if [[ "${CF_PAGES_BRANCH:-}" == "main" || "${CF_PAGES_BRANCH:-}" == "release/gaming-hub-v10-20261204" || "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-wiki-v2-public-release-20261029" || "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-wiki-stage-g-20261029" || "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-wiki-stage-h-20261029" || "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-wiki-stage-i-20261029" || "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-seo-recovery-20261029" || "${TRAININGBOT_LOCAL_G_QA:-}" == "1" || "${TRAININGBOT_LOCAL_H_QA:-}" == "1" || "${TRAININGBOT_LOCAL_I_QA:-}" == "1" ]]; then
   for asset in wiki-stage-g-snapshot.js admin-wiki-stage-g.js admin-wiki-stage-g.css wiki-stage-f-guides.json; do
     test -f "public/$asset"
   done
@@ -314,7 +314,7 @@ else
 fi
 
 # Wiki V2 H — only H branch or explicit QA flag; no Worker/D1/R2 writes.
-if [[ "${CF_PAGES_BRANCH:-}" == "main" || "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-wiki-v2-public-release-20261029" || "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-wiki-stage-h-20261029" || "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-wiki-stage-i-20261029" || "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-seo-recovery-20261029" || "${TRAININGBOT_LOCAL_H_QA:-}" == "1" || "${TRAININGBOT_LOCAL_I_QA:-}" == "1" ]]; then
+if [[ "${CF_PAGES_BRANCH:-}" == "main" || "${CF_PAGES_BRANCH:-}" == "release/gaming-hub-v10-20261204" || "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-wiki-v2-public-release-20261029" || "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-wiki-stage-h-20261029" || "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-wiki-stage-i-20261029" || "${CF_PAGES_BRANCH:-}" == "aion-trainingbot-seo-recovery-20261029" || "${TRAININGBOT_LOCAL_H_QA:-}" == "1" || "${TRAININGBOT_LOCAL_I_QA:-}" == "1" ]]; then
   test -f public/wiki-stage-h-perf.js
   node --check public/wiki-stage-h-perf.js
   node --check tools/wiki/stage-h-build.mjs
@@ -404,7 +404,7 @@ node <<'NODE'
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve('public');
-const newChannel = 'https://www.tiktok.com/@trainingbbot';
+const newChannel = 'https://www.tiktok.com/@training.bott';
 let count = 0;
 function visit(folder) {
   for (const entry of fs.readdirSync(folder, {withFileTypes:true})) {
@@ -413,8 +413,8 @@ function visit(folder) {
     else if (entry.isFile() && /\.(html|js)$/.test(entry.name)) {
       const original = fs.readFileSync(file, 'utf8');
       const updated = original
-        .replace(/https:\/\/www\.tiktok\.com\/@trainingbot\.ai2(?=["'\s<>?]|$)/g, newChannel)
-        .replace(/(>♪\s*&nbsp;\s*)@trainingbot\.ai2(?=<\/a>)/g, '$1@trainingbbot');
+        .replace(/https:\/\/www\.tiktok\.com\/@(?:trainingbot\.ai2|trainingbbot)(?=["'\s<>?]|$)/g, newChannel)
+        .replace(/(>♪\s*&nbsp;\s*)@(?:trainingbot\.ai2|trainingbbot)(?=<\/a>)/g, '$1@training.bott');
       if (updated !== original) {
         fs.writeFileSync(file, updated);
         count++;
@@ -477,3 +477,87 @@ grep -Fq 'https://discord.com/invite/5BVF9YeFCM' public/community.html
 grep -Fq 'https://discord.com/invite/5BVF9YeFCM' public/contact.html
 grep -Fq 'community-invite-v1.js?v=5' public/index.html
 grep -Fq 'footer_v135.js?v=207' public/index.html
+
+
+# Gaming Hub V10 public release. Preserve production SEO and Admin.
+if [[ "${CF_PAGES_BRANCH:-}" == "main" || "${CF_PAGES_BRANCH:-}" == "release/gaming-hub-v10-20261204" ]]; then
+  node <<'NODE'
+const fs=require("node:fs");
+const assert=require("node:assert/strict");
+const pages=["index.html","news.html","updates.html","ban-cap-nhat.html","wiki.html","community.html","contact.html","news-versions.html","news-esports.html","news-community.html"];
+const icon=(path)=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';
+const quick='<nav class="hub-quick" aria-label="Truy cập nhanh">'+[
+ ["/news",icon('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'),"Tin tức"],
+ ["/community",icon('<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v2"/>'),"Cộng đồng"],
+ ["#tbFeaturedVideos",icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>'),"Video nổi bật"],
+ ["/contact",icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/>'),"Liên hệ"]
+].map(([href,svg,title])=>'<a href="'+href+'">'+svg+'<span>'+title+'</span></a>').join('')+'</nav>';
+// Include the existing static news detail pages, not Admin or legal pages.
+for(const name of fs.readdirSync("public")){
+ if(/^news-[a-z0-9-]+\.html$/.test(name)&&!pages.includes(name))pages.push(name);
+}
+for(const page of pages){
+ const path="public/"+page;
+ if(!fs.existsSync(path))continue;
+ let html=fs.readFileSync(path,"utf8");
+ assert(/<body\b/i.test(html)&&/<\/head>/i.test(html),page+" body/head");
+ html=html.replace(/<body\b([^>]*)>/i,(_,attrs)=>{
+  if(/\bclass\s*=\s*["']/i.test(attrs))return '<body'+attrs.replace(/\bclass\s*=\s*(["'])(.*?)\1/i,(_,q,cls)=>'class='+q+cls+' tb-hub-demo'+q)+'>';
+  return '<body'+attrs+' class="tb-hub-demo">';
+ });
+ html=html.replace(/<\/head>/i,'<link rel="stylesheet" href="/gaming-hub-preview-v1.css?v=11">\n</head>');
+ if(/^news-/.test(page)&&!["news-versions.html","news-esports.html","news-community.html"].includes(page)){
+  if(!html.includes("tb-community-header-v205.css"))html=html.replace(/<\/head>/i,'<link rel="stylesheet" href="/tb-community-header-v205.css?v=205">\n</head>');
+  html=html.replace(/<body\b([^>]*)>/i,(_,attrs)=>'<body'+attrs.replace(/class="([^"]*)"/,(_,cls)=>'class="'+cls+(cls.includes("tb-community-header-unified")?'':' tb-community-header-unified')+'"')+'>');
+  html=html.replace(/(<article\b[^>]*class="[^"]*(?:tb-article-wrap|tb-flash-wrap|tb-user-wrap)[^"]*"[^>]*>)/i,'$1<nav class="hub-article-breadcrumb" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><a href="/news">Tin tức</a><span aria-hidden="true">/</span><span>Bài viết</span></nav>');
+ }
+ if(page==="index.html"){
+  html=html.replace(/<h1>TrainingBot: <span class="gradient-text">Tin PUBG Mobile, Beta và Wiki\.<\/span><\/h1>/,'<h1>Cập nhật PUBG.<br><span class="gradient-text">Chơi hiểu hơn.</span></h1>');
+  html=html.replace(/<span class="tb203-hero-intro-desktop">[\s\S]*?<\/span>/,'<span class="tb203-hero-intro-desktop">Tin tức mới, tải bản Beta và tra cứu Wiki PUBG Mobile — tất cả ở một nơi.</span>');
+  html=html.replace(/(<button id="tbHomeSearch" type="button">Tìm kiếm<\/button><\/div>)(<\/div><aside class="tb203-spotlight")/,'$1'+quick+'$2');
+  assert(html.includes('class="hub-quick"'),"homepage quick links");
+  assert(html.includes('Cập nhật PUBG.'),"homepage headline");
+ }
+ // V2: restructure the existing public page DOM, retaining all operational mounts.
+ if(page==="wiki.html"){
+  const start=html.indexOf('<div class="toolbar" id="catalog">');
+  const main=html.indexOf('<section class="wiki-main">',start);
+  const end=html.indexOf('</section>',main);
+  assert(start>=0&&main>start&&end>main,"Wiki catalog structure");
+  html=html.slice(0,start)+'<div class="hub-wiki-workspace">'+html.slice(start,end+10)+'</div>'+html.slice(end+10);
+  html=html.replace('<div class="wrap toolbar-row">','<div class="wrap"><p class="hub-wiki-navtitle">DANH MỤC WIKI</p></div><div class="wrap toolbar-row">');
+  html=html.replace(/(<div class="toolbar" id="catalog">[\s\S]*?)(<\/div>)(\s*<section class="wiki-main">)/, '$1<div class="wrap hub-wiki-extra"><a href="#tbP1Compare">So sánh hai vũ khí →</a><a href="#tb-wiki-nguon-kiem-chung">Nguồn kiểm chứng →</a></div>$2$3');
+  assert(html.includes('class="wrap hub-wiki-extra"'),"Wiki quick navigation");
+  assert(html.includes('id="tbP1Compare"')&&html.includes('id="tb-wiki-nguon-kiem-chung"'),"Wiki quick navigation targets");
+ }
+ if(page==="updates.html"||page==="ban-cap-nhat.html"){
+  const anchor='<section class="release-hero">';
+  assert(html.includes(anchor),"Beta release hero");
+  html=html.replace(anchor,'<div class="hub-beta-heading"><span class="kicker">PUBG MOBILE</span><h2>Trung tâm tải Beta</h2><nav class="hub-beta-nav" aria-label="Điều hướng Beta"><a href="#tb-beta-versions">Các phiên bản Beta</a><a href="#tbFlashMount">Flash Beta</a><a href="#tb-game-release-help">Hướng dẫn cài đặt</a><a href="#pubg-mobile-47-beta">Tin bản thử nghiệm</a></nav></div>'+anchor);
+ }
+ if(page==="updates.html"||page==="ban-cap-nhat.html"){
+  const start=html.indexOf('<section class="release-hero">');
+  const flash=html.search(/<section\b[^>]*\bid="tbFlashMount"/);
+  const end=html.indexOf('</section>',flash);
+  assert(start>=0&&flash>start&&end>flash,"Beta panels structure");
+  const regular=html.slice(start,flash);
+  const flashHtml=html.slice(flash,end+10).replace("Các bản PUBG MOBILE FLASH BETA được đặt riêng bên dưới danh sách PUBG MOBILE Beta.","Chọn phiên bản Flash Beta để tải xuống.");
+  html=html.slice(0,start)+'<div class="hub-beta-layout"><section class="hub-beta-regular" aria-label="PUBG Mobile Beta"><div class="hub-beta-panel-head"><h3>PUBG Mobile Beta</h3><p>Chọn phiên bản để xem các bản tải hiện có.</p></div>'+regular+'</section>'+flashHtml+'</div>'+html.slice(end+10);
+  html=html.replace(/<\/body>/i,'<script defer src="/gaming-hub-preview-beta-v3.js?v=1"></script>\n</body>');
+ }
+ if(page==="news.html"){
+  const anchor='<div class="tb-portal-grid">';
+  assert(html.includes(anchor),"News portal structure");
+  html=html.replace(anchor,'<nav class="hub-news-topics" aria-label="Chủ đề tin tức"><a href="/news" aria-current="page">Tất cả</a><a href="/news-versions">Bản cập nhật</a><a href="/news-esports">Esports</a><a href="/news-community">Cộng đồng</a><a class="hub-news-jump" href="#latest-title">Tin mới nhất ↓</a></nav>'+anchor);
+ }
+ if(["news-versions.html","news-esports.html","news-community.html"].includes(page)){
+  assert(html.includes("tb-category-hero")&&html.includes("tb-category-content"),page+" topic layout");
+ }
+ html=html.replaceAll("footer_v135.js?v=207","footer_v135.js?v=209");
+ assert(html.includes('tb-hub-demo')&&html.includes('/gaming-hub-preview-v1.css?v=11'),page+" preview injection");
+ fs.writeFileSync(path,html);
+}
+assert(!fs.readFileSync("public/admin.html","utf8").includes('gaming-hub-preview-v1.css'),"Admin must stay unchanged");
+console.log("GAMING HUB: public V10 theme; Admin and SEO preserved");
+NODE
+fi
