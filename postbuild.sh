@@ -501,7 +501,7 @@ for(const page of pages){
   if(/\bclass\s*=\s*["']/i.test(attrs))return '<body'+attrs.replace(/\bclass\s*=\s*(["'])(.*?)\1/i,(_,q,cls)=>'class='+q+cls+' tb-hub-demo'+q)+'>';
   return '<body'+attrs+' class="tb-hub-demo">';
  });
- html=html.replace(/<\/head>/i,'<link rel="stylesheet" href="/gaming-hub-preview-v1.css?v=2">\n</head>');
+ html=html.replace(/<\/head>/i,'<link rel="stylesheet" href="/gaming-hub-preview-v1.css?v=3">\n</head>');
  html=html.replace(/<meta\b[^>]*\bname=["']robots["'][^>]*>/gi,"");
  html=html.replace(/<\/head>/i,'<meta name="robots" content="noindex,nofollow">\n</head>');
  if(page==="index.html"){
@@ -527,12 +527,22 @@ for(const page of pages){
   assert(html.includes(anchor),"Beta release hero");
   html=html.replace(anchor,'<div class="hub-beta-heading"><span class="kicker">PUBG MOBILE</span><h2>Trung tâm tải Beta</h2><nav class="hub-beta-nav" aria-label="Điều hướng Beta"><a href="#tb-beta-versions">Các phiên bản Beta</a><a href="#tbFlashMount">Flash Beta</a><a href="#tb-game-release-help">Hướng dẫn cài đặt</a><a href="#pubg-mobile-47-beta">Tin bản thử nghiệm</a></nav></div>'+anchor);
  }
+ if(page==="updates.html"||page==="ban-cap-nhat.html"){
+  const start=html.indexOf('<section class="release-hero">');
+  const flash=html.search(/<section\b[^>]*\bid="tbFlashMount"/);
+  const end=html.indexOf('</section>',flash);
+  assert(start>=0&&flash>start&&end>flash,"Beta panels structure");
+  const regular=html.slice(start,flash);
+  const flashHtml=html.slice(flash,end+10);
+  html=html.slice(0,start)+'<div class="hub-beta-layout"><section class="hub-beta-regular" aria-label="PUBG Mobile Beta"><div class="hub-beta-panel-head"><h3>PUBG Mobile Beta</h3><p>Chọn phiên bản để xem các bản tải hiện có.</p></div>'+regular+'</section>'+flashHtml+'</div>'+html.slice(end+10);
+  html=html.replace(/<\/body>/i,'<script defer src="/gaming-hub-preview-beta-v3.js?v=1"></script>\n</body>');
+ }
  if(page==="news.html"){
   const anchor='<div class="tb-portal-grid">';
   assert(html.includes(anchor),"News portal structure");
   html=html.replace(anchor,'<nav class="hub-news-topics" aria-label="Chủ đề tin tức"><a href="/news">Tất cả</a><a href="/news-versions">Bản cập nhật</a><a href="/news-esports">Esports</a><a href="/news-community">Cộng đồng</a><a href="/news-pubg-mobile-light">PUBG Mobile Light</a><a href="#latest-title">Tin mới nhất ↓</a></nav>'+anchor);
  }
- assert(html.includes('tb-hub-demo')&&html.includes('/gaming-hub-preview-v1.css?v=2'),page+" preview injection");
+ assert(html.includes('tb-hub-demo')&&html.includes('/gaming-hub-preview-v1.css?v=3'),page+" preview injection");
  fs.writeFileSync(path,html);
 }
 assert(!fs.readFileSync("public/admin.html","utf8").includes('gaming-hub-preview-v1.css'),"Admin must stay unchanged");
