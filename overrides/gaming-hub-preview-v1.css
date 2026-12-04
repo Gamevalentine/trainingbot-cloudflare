@@ -614,3 +614,8 @@ body.tb-hub-demo main.wrap{
  .tb-hub-demo .hub-beta-layout .tb-flash-download,.tb-hub-demo .hub-beta-layout .tb-flash-download-count{grid-column:1;grid-row:auto}
  .tb-hub-demo .tb202-wiki-grid{grid-template-columns:1fr}
 }
+
+/* V8: actual TikTok covers only; honest placeholder for unavailable images. */
+.tb-hub-demo .tb-home-video-thumb{background:#202631;border-color:#3b4654}
+.tb-hub-demo .tb-home-video-thumb img{opacity:1}
+.tb-hub-demo .tb-home-video-cover-missing{position:absolute;inset:auto 8px 16px;display:block;text-align:center;color:#b8c0cb;font-size:11px;line-height:1.4}
