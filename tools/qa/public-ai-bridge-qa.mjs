@@ -115,3 +115,35 @@ assert.equal((await proxyPublicAi(make('session'),'session',{fetchImpl:cookieAtt
 const redirectAttack=async()=>new Response(null,{status:302,headers:{location:'https://evil.invalid'}});
 assert.equal((await proxyPublicAi(make('status',{method:'GET'}),'status',{fetchImpl:redirectAttack})).status,503);
 console.log('PASS: iOS first-party chat bridge, 5.56mm reply, strict guest cookies, no Admin leaks, bounded route and CSRF checks');
+
+ // Design preview: the exact approved host may use visitor AI only.
+ const demo="https://demo-gaming-hub-redesign-202.trainingbot-cloudflare.pages.dev";
+ assert.equal(widgetDocument({request:new Request(demo+"/ai-widget")}).status,200);
+ const demoReq=(route,method,body,extra={})=>new Request(demo+"/api/ai-preview/"+route,{
+  method,headers:{origin:demo,"sec-fetch-site":"same-origin","content-type":"application/json",...extra},
+  ...(method==="POST"?{body:JSON.stringify(body)}:{})
+ });
+ assert.equal((await proxyPublicAi(demoReq("status","GET"),"status",{fetchImpl})).status,200);
+ assert.equal((await proxyPublicAi(demoReq("session","POST",{}),"session",{fetchImpl})).status,200);
+ assert.equal((await proxyPublicAi(demoReq("chat","POST",{surface:"visitor",message:"M416 dùng đạn gì?"}),"chat",{fetchImpl})).status,200);
+ assert.equal((await proxyPublicAi(demoReq("chat","POST",{surface:"admin",message:"hi"}),"chat",{fetchImpl})).status,400);
+ assert.equal((await proxyPublicAi(demoReq("session","POST",{},{origin:site}),"session",{fetchImpl})).status,403);
+ const other="https://unapproved.trainingbot-cloudflare.pages.dev";
+ assert.equal(widgetDocument({request:new Request(other+"/ai-widget")}).status,404);
+ assert.equal((await proxyPublicAi(new Request(other+"/api/ai-preview/status"),"status",{fetchImpl})).status,404);
+ const fs=await import("node:fs");
+ const mwSource=fs.readFileSync("functions/_middleware.js","utf8");
+ const {onRequest}=await import("data:text/javascript;base64,"+Buffer.from(mwSource).toString("base64"));
+ let forwarded=0;
+ const guarded=(origin,path,method)=>onRequest({
+  request:new Request(origin+path,{method}),env:{},
+  next:async()=>{forwarded++;return new Response("bridge",{status:200});}
+ });
+ for(const [path,method] of [["status","GET"],["session","POST"],["chat","POST"]]){
+  assert.equal((await guarded(demo,"/api/ai-preview/"+path,method)).status,200);
+  assert.equal((await guarded(other,"/api/ai-preview/"+path,method)).status,403);
+ }
+ for(const [path,method] of [["/api/ai-preview/admin-chat","POST"],["/api/ai-preview/status","POST"],["/api/ai-preview/chat","GET"],["/api/ai-preview/chat?x=1","POST"],["/api/contact","POST"],["/api/v71/admin/posts","GET"]])
+  assert.equal((await guarded(demo,path,method)).status,403);
+ assert.equal(forwarded,3);
+ console.log("PASS: exact demo host anonymous AI routes, other previews and Admin still blocked.");
