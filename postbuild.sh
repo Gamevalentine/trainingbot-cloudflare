@@ -512,8 +512,8 @@ for(const page of pages){
   html=html.replace(/(<article\b[^>]*class="[^"]*(?:tb-article-wrap|tb-flash-wrap|tb-user-wrap)[^"]*"[^>]*>)/i,'$1<nav class="hub-article-breadcrumb" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span aria-hidden="true">/</span><a href="/news">Tin tức</a><span aria-hidden="true">/</span><span>Bài viết</span></nav>');
  }
  if(page==="index.html"){
-  html=html.replace(/<h1>TrainingBot: <span class="gradient-text">Tin PUBG Mobile, Beta và Wiki\.<\/span><\/h1>/,'<h1>Cập nhật PUBG.<br><span class="gradient-text">Chơi hiểu hơn.</span></h1>');
-  html=html.replace(/<span class="tb203-hero-intro-desktop">[\s\S]*?<\/span>/,'<span class="tb203-hero-intro-desktop">Tin tức mới, tải bản Beta và tra cứu Wiki PUBG Mobile — tất cả ở một nơi.</span>');
+  html=html.replace(/<h1>TrainingBot: <span class="gradient-text">Tin PUBG Mobile, Beta và Wiki\.<\/span><\/h1>/,'<h1><span class="hub-brand-heading">TrainingBot:</span> Cập nhật PUBG.<br><span class="gradient-text">Chơi hiểu hơn.</span></h1>');
+  html=html.replace(/<span class="tb203-hero-intro-desktop">[\s\S]*?<\/span>/,'<span class="tb203-hero-intro-desktop">TrainingBot là trang thông tin và cẩm nang PUBG Mobile bằng tiếng Việt — cập nhật tin tức, tải Beta và tra cứu Wiki.</span>');
   html=html.replace(/(<button id="tbHomeSearch" type="button">Tìm kiếm<\/button><\/div>)(<\/div><aside class="tb203-spotlight")/,'$1'+quick+'$2');
   assert(html.includes('class="hub-quick"'),"homepage quick links");
   assert(html.includes('Cập nhật PUBG.'),"homepage headline");
