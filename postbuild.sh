@@ -404,7 +404,7 @@ node <<'NODE'
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve('public');
-const newChannel = 'https://www.tiktok.com/@trainingbbot';
+const newChannel = 'https://www.tiktok.com/@training.bott';
 let count = 0;
 function visit(folder) {
   for (const entry of fs.readdirSync(folder, {withFileTypes:true})) {
@@ -413,8 +413,8 @@ function visit(folder) {
     else if (entry.isFile() && /\.(html|js)$/.test(entry.name)) {
       const original = fs.readFileSync(file, 'utf8');
       const updated = original
-        .replace(/https:\/\/www\.tiktok\.com\/@trainingbot\.ai2(?=["'\s<>?]|$)/g, newChannel)
-        .replace(/(>♪\s*&nbsp;\s*)@trainingbot\.ai2(?=<\/a>)/g, '$1@trainingbbot');
+        .replace(/https:\/\/www\.tiktok\.com\/@(?:trainingbot\.ai2|trainingbbot)(?=["'\s<>?]|$)/g, newChannel)
+        .replace(/(>♪\s*&nbsp;\s*)@(?:trainingbot\.ai2|trainingbbot)(?=<\/a>)/g, '$1@training.bott');
       if (updated !== original) {
         fs.writeFileSync(file, updated);
         count++;
